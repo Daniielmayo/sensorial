@@ -136,7 +136,7 @@ export function Hero() {
           <h1
             data-hero-wordmark
             aria-label={`${HERO_DATA.wordmark}: ${HERO_DATA.titulo}`}
-            className="pointer-events-none select-none whitespace-nowrap text-center font-titulo text-[15.2vw] leading-none tracking-[-0.04em] text-crema/90"
+            className="pointer-events-none select-none whitespace-nowrap text-center font-titulo text-[16.4vw] leading-none tracking-[-0.04em] text-crema/90 md:text-[15.2vw]"
           >
             {HERO_DATA.wordmark}
           </h1>
@@ -155,7 +155,7 @@ export function Hero() {
                 className="origin-bottom will-change-transform"
               >
                 <div
-                  className="flotar-suave relative h-[44svh] w-[125px] sm:w-[155px] md:h-[52svh] md:w-[185px]"
+                  className="flotar-suave relative h-[46svh] w-[132px] sm:w-[155px] md:h-[52svh] md:w-[185px]"
                   style={{ animationDelay: "-3s" }}
                 >
                   <Image
@@ -179,7 +179,7 @@ export function Hero() {
                 data-hero-entrada="isabella"
                 className="origin-bottom will-change-transform"
               >
-                <div className="flotar-suave relative h-[48svh] w-[140px] sm:w-[170px] md:h-[58svh] md:w-[205px]">
+                <div className="flotar-suave relative h-[51svh] w-[148px] sm:w-[170px] md:h-[58svh] md:w-[205px]">
                   <Image
                     src={VINOS.isabella.imagen.src}
                     alt={VINOS.isabella.imagen.alt}
@@ -205,10 +205,10 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Esquinas inferiores */}
+      {/* Esquinas inferiores (espacio libre sobre la barra flotante y safe-area) */}
       <div
         data-hero-capa="esquinas"
-        className="relative z-20 flex items-end justify-between pb-14 text-crema/60 md:pb-10"
+        className="relative z-20 flex items-end justify-between pb-20 text-crema/60 md:pb-10"
       >
         <div data-hero-esquina>
           <Microtexto className="static whitespace-pre-line text-left">

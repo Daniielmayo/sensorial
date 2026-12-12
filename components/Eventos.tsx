@@ -18,7 +18,7 @@ export function Eventos() {
   return (
     <section
       id="eventos"
-      className="seccion flex min-h-svh flex-col justify-between py-24 md:py-32"
+      className="seccion flex min-h-svh flex-col justify-between py-20 md:py-32"
       style={{ background: FONDOS_SECCION.eventos.background }}
     >
       {/* Resplandor interno oliva tenue */}
@@ -40,7 +40,7 @@ export function Eventos() {
         className="left-1/2 top-[22%] z-[2] -translate-x-1/2"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-16 px-5 md:px-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-12 px-5 md:gap-16 md:px-10">
         {/* Cabecera Eventos */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl space-y-3">
@@ -50,7 +50,12 @@ export function Eventos() {
             </p>
           </div>
 
-          <Pildora href={whatsappEvento} externo variante="rellena">
+          <Pildora
+            href={whatsappEvento}
+            externo
+            variante="rellena"
+            className="w-full sm:w-auto"
+          >
             {EVENTOS_DATA.cta}
           </Pildora>
         </div>

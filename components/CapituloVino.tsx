@@ -32,9 +32,11 @@ export type CapituloVinoProps = {
 
 /**
  * Capítulos de vino (Isabella Tinto y Jengibre y Flor de Jamaica).
- * Sticky scroll limpio: sin manchas negras detrás del texto, cada bloque
- * aparece al entrar y desaparece al salir, mostrando únicamente los datos
- * reales del brochure.
+ * Sticky scroll adaptado a móvil y desktop:
+ * - En móvil la botella (z-10, pointer-events-none) acompaña desde el tercio
+ *   superior mientras los bloques sensoriales (z-20) entran con velo radial
+ *   local, y el bloque final de Maridaje + Compra permanece visible y táctil.
+ * - En desktop conserva la grilla lateral de 12 columnas.
  */
 export function CapituloVino({
   sectionId,
@@ -57,12 +59,15 @@ export function CapituloVino({
 
       mm.add(
         {
-          normal: "(prefers-reduced-motion: no-preference)",
+          movil: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+          escritorio:
+            "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
           reducido: "(prefers-reduced-motion: reduce)",
         },
         (contexto) => {
-          const { reducido } = contexto.conditions as {
-            normal: boolean;
+          const { movil, reducido } = contexto.conditions as {
+            movil: boolean;
+            escritorio: boolean;
             reducido: boolean;
           };
 
@@ -77,12 +82,20 @@ export function CapituloVino({
           }
 
           pasos.forEach((paso, indice) => {
-            // Aparece al entrar al centro y desaparece al seguir bajando
+            const esUltimo = indice === pasos.length - 1;
+
+            // El último bloque (Maridaje + Compra rápida) queda visible para facilitar el toque
             const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: paso,
-                start: "top 85%",
-                end: "bottom 20%",
+                start: movil ? "top 90%" : "top 85%",
+                end: esUltimo
+                  ? movil
+                    ? "top 55%"
+                    : "top 45%"
+                  : movil
+                    ? "bottom 36%"
+                    : "bottom 20%",
                 scrub: 0.6,
                 onEnter: () => {
                   if (indice === 1) setOlfatoActivo(true);
@@ -101,16 +114,23 @@ export function CapituloVino({
 
             tl.fromTo(
               paso,
-              { opacity: 0, y: 36 },
-              { opacity: 1, y: 0, ease: "power2.out", duration: 0.35 },
-            )
-              .to(paso, { opacity: 1, duration: 0.3 })
-              .to(paso, {
+              { opacity: 0, y: movil ? 28 : 36 },
+              {
+                opacity: 1,
+                y: 0,
+                ease: "power2.out",
+                duration: esUltimo ? 1 : 0.35,
+              },
+            );
+
+            if (!esUltimo) {
+              tl.to(paso, { opacity: 1, duration: 0.3 }).to(paso, {
                 opacity: 0,
-                y: -28,
+                y: movil ? -20 : -28,
                 ease: "power2.in",
                 duration: 0.35,
               });
+            }
           });
         },
       );
@@ -124,7 +144,7 @@ export function CapituloVino({
     <section
       id={sectionId}
       ref={ref}
-      className="seccion flex min-h-svh flex-col justify-between py-24 md:py-32"
+      className="seccion flex min-h-svh flex-col justify-between py-20 md:py-32"
       style={{ background: FONDOS_SECCION[fondoId].background }}
     >
       {/* Resplandor interno orgánico desde el centro (nunca toca los bordes) */}
@@ -150,14 +170,14 @@ export function CapituloVino({
       {/* Wordmark gigante sticky detrás de la botella durante todo el recorrido */}
       <div
         aria-hidden="true"
-        className="pointer-events-none sticky top-[28svh] z-[2] h-0 w-full"
+        className="pointer-events-none sticky top-[22svh] z-[2] h-0 w-full lg:top-[28svh]"
       >
         <WordmarkGigante
           texto={wordmark}
           tono={esCoral ? "crema" : "cobre"}
           opacidad={0.18}
           parallax={4}
-          tamano="clamp(4.2rem, 19vw, 17rem)"
+          tamano="clamp(3.6rem, 19vw, 17rem)"
           className="left-1/2 top-0 -translate-x-1/2"
         />
       </div>
@@ -165,52 +185,58 @@ export function CapituloVino({
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 md:px-10">
         <h2 className="titulo-seccion text-crema">{vino.nombre}</h2>
 
-        <div className="mt-12 grid items-start gap-12 lg:grid-cols-12">
-          {/* Botella sticky */}
+        <div className="mt-8 grid items-start gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-12">
+          {/* Botella sticky: en móvil queda en z-10 y pointer-events-none para no tapar controles */}
           <div
             className={cn(
-              "sticky top-24 z-20 flex h-[48svh] items-center justify-center lg:top-28 lg:col-span-5 lg:h-[64svh]",
+              "pointer-events-none sticky top-8 z-10 flex h-[38svh] items-center justify-center sm:h-[44svh] lg:top-28 lg:z-20 lg:col-span-5 lg:h-[64svh]",
               ladoDesktop === "derecha" ? "lg:order-2" : "lg:order-1",
             )}
           >
             <div
               aria-hidden="true"
-              className="absolute bottom-2 h-6 w-40 rounded-full bg-negro/90 blur-md"
+              className="absolute bottom-2 h-5 w-32 rounded-full bg-negro/90 blur-md lg:h-6 lg:w-40"
             />
 
-            <div className="relative h-full w-[195px] sm:w-[230px]">
+            <div className="relative h-full w-[155px] sm:w-[195px] lg:w-[230px]">
               <Image
                 src={vino.imagen.src}
                 alt={vino.imagen.alt}
                 fill
-                sizes="(max-width: 768px) 230px, 260px"
+                sizes="(max-width: 1023px) 195px, 260px"
                 className="object-contain drop-shadow-[0_28px_46px_rgba(0,0,0,0.85)]"
               />
             </div>
           </div>
 
-          {/* Bloques con datos reales del brochure (aparecen y desaparecen al scrollear) */}
+          {/* Bloques con datos reales del brochure */}
           <div
             className={cn(
-              "space-y-32 py-12 lg:col-span-7 lg:space-y-44 lg:py-20",
+              "relative z-20 space-y-24 pt-6 pb-8 lg:col-span-7 lg:space-y-44 lg:py-20",
               ladoDesktop === "derecha" ? "lg:order-1" : "lg:order-2",
             )}
           >
             {/* Estilo */}
-            <article data-vino-paso className="max-w-xl space-y-2">
+            <article
+              data-vino-paso
+              className="velo-lectura-movil max-w-xl space-y-2 rounded-3xl px-4 py-5 lg:rounded-none lg:p-0"
+            >
               <p className="text-xs uppercase tracking-[0.22em] text-cobre">
                 Estilo
               </p>
               <h3 className="font-titulo text-2xl text-crema md:text-4xl">
                 {vino.estilo}
               </h3>
-              <p className="text-base leading-relaxed text-crema/85 md:text-lg">
+              <p className="text-base leading-relaxed text-crema/90 md:text-lg">
                 {vino.lema}
               </p>
             </article>
 
             {/* Perfil sensorial */}
-            <article data-vino-paso className="max-w-xl space-y-3">
+            <article
+              data-vino-paso
+              className="velo-lectura-movil max-w-xl space-y-3 rounded-3xl px-4 py-5 lg:rounded-none lg:p-0"
+            >
               <p className="text-xs uppercase tracking-[0.22em] text-cobre">
                 Perfil sensorial
               </p>
@@ -222,7 +248,10 @@ export function CapituloVino({
             </article>
 
             {/* Temperatura ideal */}
-            <article data-vino-paso className="max-w-xl space-y-3">
+            <article
+              data-vino-paso
+              className="velo-lectura-movil max-w-xl space-y-3 rounded-3xl px-4 py-5 lg:rounded-none lg:p-0"
+            >
               <p className="text-xs uppercase tracking-[0.22em] text-cobre">
                 Temperatura ideal
               </p>
@@ -233,8 +262,11 @@ export function CapituloVino({
               )}
             </article>
 
-            {/* Maridaje y opciones de compra */}
-            <article data-vino-paso className="max-w-xl space-y-6">
+            {/* Maridaje y opciones de compra (permanece visible al llegar) */}
+            <article
+              data-vino-paso
+              className="velo-lectura-movil max-w-xl space-y-6 rounded-3xl px-4 py-5 lg:rounded-none lg:p-0"
+            >
               <ArmaTuMesa maridaje={vino.maridaje} paleta={vino.paleta} />
 
               <div className="space-y-4 border-t border-cobre/40 pt-6">
@@ -256,7 +288,7 @@ export function CapituloVino({
                       });
                       abrirCarrito();
                     }}
-                    className="group flex flex-col items-start justify-between gap-3 rounded-2xl border border-cobre/70 bg-negro/40 p-5 text-left transition-colors hover:border-crema hover:bg-crema hover:text-negro"
+                    className="group flex flex-col items-start justify-between gap-3 rounded-2xl border border-cobre/70 bg-negro/55 p-4 text-left transition-colors hover:border-crema hover:bg-crema hover:text-negro sm:p-5"
                   >
                     <div className="w-full space-y-1">
                       <div className="flex items-baseline justify-between gap-2">
@@ -293,7 +325,7 @@ export function CapituloVino({
                       });
                       abrirCarrito();
                     }}
-                    className="group flex flex-col items-start justify-between gap-3 rounded-2xl border border-crema/30 bg-negro/30 p-5 text-left transition-colors hover:border-crema hover:bg-crema hover:text-negro"
+                    className="group flex flex-col items-start justify-between gap-3 rounded-2xl border border-crema/30 bg-negro/45 p-4 text-left transition-colors hover:border-crema hover:bg-crema hover:text-negro sm:p-5"
                   >
                     <div className="w-full space-y-1">
                       <div className="flex items-baseline justify-between gap-2">

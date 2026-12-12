@@ -7,10 +7,12 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
 const CLAVE_CARRITO = "sensorial:carrito:v1";
+const suscribirMontaje = () => () => {};
 
 export type ItemCarrito = {
   clave: string;
@@ -50,24 +52,30 @@ function leerCarritoGuardado(): ItemCarrito[] {
 }
 
 export function CarritoProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<ItemCarrito[]>([]);
-  const [hidratado, setHidratado] = useState(false);
+  const hidratado = useSyncExternalStore(
+    suscribirMontaje,
+    () => true,
+    () => false,
+  );
+  const [itemsInternos, setItems] = useState<ItemCarrito[]>(() =>
+    typeof window === "undefined" ? [] : leerCarritoGuardado(),
+  );
   const [abierto, setAbierto] = useState(false);
   const [recienAgregado, setRecienAgregado] = useState<string | null>(null);
 
-  useEffect(() => {
-    setItems(leerCarritoGuardado());
-    setHidratado(true);
-  }, []);
+  const items = useMemo(
+    () => (hidratado ? itemsInternos : []),
+    [hidratado, itemsInternos],
+  );
 
   useEffect(() => {
     if (!hidratado) return;
     try {
-      localStorage.setItem(CLAVE_CARRITO, JSON.stringify(items));
+      localStorage.setItem(CLAVE_CARRITO, JSON.stringify(itemsInternos));
     } catch {
       // localStorage puede estar deshabilitado.
     }
-  }, [items, hidratado]);
+  }, [itemsInternos, hidratado]);
 
   const abrirCarrito = useCallback(() => setAbierto(true), []);
   const cerrarCarrito = useCallback(() => setAbierto(false), []);

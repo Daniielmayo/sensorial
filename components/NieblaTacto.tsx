@@ -1,10 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type NieblaTactoProps = {
   temperatura: string;
 };
+
+function suscribirMovimientoReducido(callback: () => void) {
+  const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function leerMovimientoReducido() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 /**
  * Momento estrella de Tacto en Jengibre y Flor de Jamaica:
@@ -14,19 +24,17 @@ type NieblaTactoProps = {
  */
 export function NieblaTacto({ temperatura }: NieblaTactoProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [descubierto, setDescubierto] = useState(false);
+  const [limpiado, setLimpiado] = useState(false);
+  const movimientoReducido = useSyncExternalStore(
+    suscribirMovimientoReducido,
+    leerMovimientoReducido,
+    () => false,
+  );
+  const descubierto = limpiado || movimientoReducido;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || descubierto) return;
-
-    const reducido = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reducido) {
-      setDescubierto(true);
-      return;
-    }
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -90,7 +98,7 @@ export function NieblaTacto({ temperatura }: NieblaTactoProps) {
 
       trazos += 1;
       if (trazos >= 18) {
-        setDescubierto(true);
+        setLimpiado(true);
       }
     }
 
@@ -148,7 +156,7 @@ export function NieblaTacto({ temperatura }: NieblaTactoProps) {
         {!descubierto && (
           <button
             type="button"
-            onClick={() => setDescubierto(true)}
+            onClick={() => setLimpiado(true)}
             className="min-h-[44px] rounded-full border border-coral/55 bg-negro/50 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-crema transition-colors hover:border-coral hover:bg-coral hover:text-negro"
           >
             Descubrir

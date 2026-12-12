@@ -77,8 +77,8 @@
   /* Título principal. */
   .titulo {
     font-family: var(--font-titulo);
-    font-size: clamp(2.4rem, 8vw, 6rem);
-    line-height: 1.02;
+    font-size: clamp(2rem, 8vw, 6rem);
+    line-height: 1.04;
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
@@ -86,8 +86,8 @@
   /* Títulos de sección y capítulos. */
   .titulo-seccion {
     font-family: var(--font-titulo);
-    font-size: clamp(2.2rem, 6vw, 4.4rem);
-    line-height: 0.98;
+    font-size: clamp(1.95rem, 6vw, 4.4rem);
+    line-height: 1.02;
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
@@ -100,6 +100,12 @@
     line-height: 1.4;
     letter-spacing: 0.3em;
     text-transform: uppercase;
+  }
+
+  @media (max-width: 767px) {
+    .etiqueta {
+      letter-spacing: 0.22em;
+    }
   }
 
   /* Botón principal: vino, crema y borde cobre de 1px. */
@@ -439,6 +445,28 @@ html[data-rendimiento="bajo"] .destello {
 
 .pin-spacer {
   background: transparent !important;
+}
+
+/* Oculta barra de scroll en tiras horizontales táctiles de filtros. */
+.sin-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sin-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Velo protector local para lectura sobre botella sticky en móvil (sin tocar bordes de sección). */
+@media (max-width: 1023px) {
+  .velo-lectura-movil {
+    background: radial-gradient(
+      ellipse 110% 95% at 50% 55%,
+      rgba(14, 11, 10, 0.88) 0%,
+      rgba(14, 11, 10, 0.72) 56%,
+      rgba(14, 11, 10, 0) 100%
+    );
+  }
 }
 
 /* Respeta la preferencia de movimiento reducido. */

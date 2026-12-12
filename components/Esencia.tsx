@@ -72,7 +72,7 @@ export function Esencia() {
     <section
       id="esencia"
       ref={ref}
-      className="seccion flex min-h-svh flex-col justify-between py-24 md:py-36"
+      className="seccion flex min-h-svh flex-col justify-between py-20 md:py-36"
       style={{ background: FONDOS_SECCION.esencia.background }}
     >
       {/* Resplandor interno vino bajo (sección silenciosa) */}
@@ -90,11 +90,11 @@ export function Esencia() {
         tono="cobre"
         opacidad={0.11}
         parallax={3}
-        tamano="clamp(5rem, 22vw, 19rem)"
-        className="left-1/2 top-[24%] z-[2] -translate-x-1/2"
+        tamano="clamp(3.8rem, 21vw, 19rem)"
+        className="left-1/2 top-[20%] z-[2] -translate-x-1/2 md:top-[24%]"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between gap-16 px-5 md:px-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between gap-12 px-5 md:gap-16 md:px-10">
         {/* Frase principal con Text Reveal por palabra */}
         <div data-esencia-frase className="mx-auto max-w-4xl text-center">
           <h2 className="titulo text-crema">

@@ -66,7 +66,7 @@ function TarjetaCarta({ producto }: { producto: ProductoCarta }) {
   }
 
   return (
-    <article className="flex flex-col justify-between gap-5 rounded-3xl border border-crema/15 bg-negro/60 p-6 backdrop-blur-md transition-colors hover:border-cobre/55">
+    <article className="flex flex-col justify-between gap-5 rounded-3xl border border-crema/15 bg-negro/60 p-5 backdrop-blur-md transition-colors hover:border-cobre/55 sm:p-6">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -104,7 +104,7 @@ function TarjetaCarta({ producto }: { producto: ProductoCarta }) {
                   onClick={() => setSabor(opcion)}
                   aria-pressed={activa}
                   className={cn(
-                    "min-h-[40px] rounded-full border px-3 py-1.5 text-xs transition-colors",
+                    "min-h-[44px] rounded-full border px-3.5 py-2 text-xs transition-colors",
                     activa
                       ? "border-cobre bg-crema text-negro font-semibold"
                       : "border-crema/20 bg-negro/35 text-crema/75 hover:border-crema/45",
@@ -120,20 +120,40 @@ function TarjetaCarta({ producto }: { producto: ProductoCarta }) {
         {/* Selector de distribución exacta cuando eligen Distribución personalizada */}
         {producto.esCajaPersonalizable &&
           sabor === "Distribución personalizada" && (
-            <div className="space-y-2 rounded-xl border border-cobre/35 bg-negro/35 p-3.5 text-xs">
-              <div className="flex items-center justify-between text-crema/85">
-                <span>Isabella Tinto: {isabellaCaja}</span>
-                <span>Jengibre y Jamaica: {jengibreCaja}</span>
+            <div className="space-y-3 rounded-xl border border-cobre/35 bg-negro/35 p-3.5 text-xs">
+              <div className="flex items-center justify-between gap-2 text-crema/90">
+                <span>Isabella: {isabellaCaja}</span>
+                <span>Jengibre: {jengibreCaja}</span>
               </div>
-              <input
-                type="range"
-                min={0}
-                max={totalCaja}
-                value={isabellaCaja}
-                onChange={(e) => setIsabellaCaja(Number(e.target.value))}
-                aria-label={`Cantidad de Isabella Tinto en ${producto.nombre}`}
-                className="w-full accent-cobre"
-              />
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsabellaCaja((v) => Math.max(0, v - 1))}
+                  aria-label="Menos botellas de Isabella Tinto"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-crema/25 text-sm text-crema"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={totalCaja}
+                  value={isabellaCaja}
+                  onChange={(e) => setIsabellaCaja(Number(e.target.value))}
+                  aria-label={`Cantidad de Isabella Tinto en ${producto.nombre}`}
+                  className="h-8 w-full cursor-pointer accent-cobre"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIsabellaCaja((v) => Math.min(totalCaja, v + 1))
+                  }
+                  aria-label="Más botellas de Isabella Tinto"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-crema/25 text-sm text-crema"
+                >
+                  +
+                </button>
+              </div>
             </div>
           )}
 
@@ -154,7 +174,7 @@ function TarjetaCarta({ producto }: { producto: ProductoCarta }) {
               type="button"
               onClick={() => setCantidad((c) => Math.max(1, c - 1))}
               aria-label={`Disminuir cantidad de ${producto.nombre}`}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-crema/25 text-crema transition-colors hover:border-crema"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-crema/25 text-base text-crema transition-colors hover:border-crema"
             >
               −
             </button>
@@ -165,7 +185,7 @@ function TarjetaCarta({ producto }: { producto: ProductoCarta }) {
               type="button"
               onClick={() => setCantidad((c) => c + 1)}
               aria-label={`Aumentar cantidad de ${producto.nombre}`}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-crema/25 text-crema transition-colors hover:border-crema"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-crema/25 text-base text-crema transition-colors hover:border-crema"
             >
               +
             </button>
@@ -202,7 +222,7 @@ export function Carta() {
   return (
     <section
       id="carta"
-      className="seccion flex min-h-svh flex-col justify-between py-24 md:py-32"
+      className="seccion flex min-h-svh flex-col justify-between py-20 md:py-32"
       style={{ background: FONDOS_SECCION.carta.background }}
     >
       {/* Scrim local oscuro detrás de las tarjetas para contraste AA */}
@@ -239,11 +259,11 @@ export function Carta() {
             </h2>
           </div>
 
-          {/* Filtros */}
+          {/* Filtros con scroll horizontal táctil en móvil */}
           <div
             role="tablist"
             aria-label="Filtrar carta"
-            className="flex flex-wrap gap-2"
+            className="sin-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0"
           >
             {FILTROS_CARTA.map((item) => {
               const activo = item === filtro;
@@ -255,7 +275,7 @@ export function Carta() {
                   aria-selected={activo}
                   onClick={() => setFiltro(item)}
                   className={cn(
-                    "min-h-[44px] rounded-full border px-4 py-2 text-[11px] uppercase tracking-[0.2em] transition-colors",
+                    "min-h-[44px] shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[11px] uppercase tracking-[0.2em] transition-colors",
                     activo
                       ? "border-cobre bg-crema text-negro font-bold"
                       : "border-crema/20 bg-negro/40 text-crema/80 hover:border-crema/50",

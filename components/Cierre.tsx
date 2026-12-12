@@ -14,7 +14,7 @@ export function Cierre() {
   return (
     <footer
       id="cierre"
-      className="seccion pt-24 pb-12 md:pt-32"
+      className="seccion pt-20 pb-28 md:pt-32 md:pb-24"
       style={{ background: FONDOS_SECCION.cierre.background }}
     >
       {/* Resplandor interno cobre subiendo desde el borde inferior */}
@@ -42,21 +42,26 @@ export function Cierre() {
             </div>
           </div>
 
-          <Pildora href={CONTACTO.whatsappUrl} externo variante="rellena">
+          <Pildora
+            href={CONTACTO.whatsappUrl}
+            externo
+            variante="rellena"
+            className="w-full sm:w-auto"
+          >
             Escribir por WhatsApp
           </Pildora>
         </div>
 
         {/* Enlaces rápidos + contacto */}
-        <div className="grid gap-10 md:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-3 md:gap-10">
           <div className="space-y-3">
             <p className="etiqueta text-cobre">Recorrido</p>
-            <ul className="space-y-2 text-sm text-crema/80">
+            <ul className="space-y-1 text-sm text-crema/80 md:space-y-2">
               {ENLACES_NAVEGACION.map((enlace) => (
                 <li key={enlace.href}>
                   <a
                     href={enlace.href}
-                    className="transition-colors hover:text-cobre"
+                    className="inline-flex min-h-[40px] items-center transition-colors hover:text-cobre md:min-h-0"
                   >
                     {enlace.etiqueta}
                   </a>
@@ -67,13 +72,13 @@ export function Cierre() {
 
           <div className="space-y-3">
             <p className="etiqueta text-cobre">Contacto directo</p>
-            <ul className="space-y-2 text-sm text-crema/80">
+            <ul className="space-y-1 text-sm text-crema/80 md:space-y-2">
               <li>
                 <a
                   href={CONTACTO.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors hover:text-cobre"
+                  className="inline-flex min-h-[40px] items-center transition-colors hover:text-cobre md:min-h-0"
                 >
                   WhatsApp: {CONTACTO.telefonoDisplay}
                 </a>
@@ -83,7 +88,7 @@ export function Cierre() {
                   href={CONTACTO.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors hover:text-cobre"
+                  className="inline-flex min-h-[40px] items-center transition-colors hover:text-cobre md:min-h-0"
                 >
                   Instagram: {CONTACTO.instagram}
                 </a>
@@ -91,7 +96,7 @@ export function Cierre() {
               <li>
                 <a
                   href={`mailto:${CONTACTO.correo}`}
-                  className="transition-colors hover:text-cobre"
+                  className="inline-flex min-h-[40px] items-center transition-colors hover:text-cobre md:min-h-0"
                 >
                   Correo: {CONTACTO.correo}
                 </a>

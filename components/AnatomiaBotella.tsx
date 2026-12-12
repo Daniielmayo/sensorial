@@ -15,8 +15,10 @@ import { WordmarkGigante } from "./kit/WordmarkGigante";
 
 /**
  * 2. ANATOMÍA DE LA BOTELLA (sección media).
- * Sticky scroll: la botella permanece fija mientras los 3 puntos fluyen
- * verticalmente al lado, encendiendo su pin correspondiente sin superponerse.
+ * Sticky scroll adaptado a móvil y desktop:
+ * - En móvil la botella se ubica en el tercio superior (38svh) y los textos
+ *   pasan por la zona inferior de lectura con velo radial suave y salida limpia.
+ * - En desktop la botella queda fija a la izquierda (64svh) y los textos a la derecha.
  */
 export function AnatomiaBotella() {
   const ref = useRef<HTMLElement>(null);
@@ -28,12 +30,15 @@ export function AnatomiaBotella() {
 
       mm.add(
         {
-          normal: "(prefers-reduced-motion: no-preference)",
+          movil: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+          escritorio:
+            "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
           reducido: "(prefers-reduced-motion: reduce)",
         },
         (contexto) => {
-          const { reducido } = contexto.conditions as {
-            normal: boolean;
+          const { movil, reducido } = contexto.conditions as {
+            movil: boolean;
+            escritorio: boolean;
             reducido: boolean;
           };
 
@@ -44,6 +49,40 @@ export function AnatomiaBotella() {
 
           if (reducido) {
             gsap.set(items, { opacity: 1, y: 0 });
+            return;
+          }
+
+          if (movil) {
+            items.forEach((item, indice) => {
+              const punto = ANATOMIA_DATA.puntos[indice];
+              const esUltimo = indice === items.length - 1;
+
+              const tl = gsap.timeline({
+                scrollTrigger: {
+                  trigger: item,
+                  start: "top 90%",
+                  end: esUltimo ? "top 52%" : "bottom 34%",
+                  scrub: 0.5,
+                  onEnter: () => punto && setActivoId(punto.id),
+                  onEnterBack: () => punto && setActivoId(punto.id),
+                },
+              });
+
+              tl.fromTo(
+                item,
+                { opacity: 0, y: 28 },
+                { opacity: 1, y: 0, ease: "power2.out", duration: 0.4 },
+              );
+
+              if (!esUltimo) {
+                tl.to(item, { opacity: 1, duration: 0.25 }).to(item, {
+                  opacity: 0,
+                  y: -20,
+                  ease: "power2.in",
+                  duration: 0.35,
+                });
+              }
+            });
             return;
           }
 
@@ -79,7 +118,7 @@ export function AnatomiaBotella() {
     <section
       id="anatomia"
       ref={ref}
-      className="seccion flex min-h-svh flex-col justify-between py-24 md:py-32"
+      className="seccion flex min-h-svh flex-col justify-between py-20 md:py-32"
       style={{ background: FONDOS_SECCION.anatomia.background }}
     >
       {/* Resplandor interno oliva suave sin filter: blur */}
@@ -111,30 +150,30 @@ export function AnatomiaBotella() {
         tono="crema"
         opacidad={0.12}
         parallax={0}
-        tamano="clamp(3rem, 11vw, 9.5rem)"
-        className="left-1/2 top-[22%] z-[3] -translate-x-1/2"
+        tamano="clamp(2.4rem, 11vw, 9.5rem)"
+        className="left-1/2 top-[18%] z-[3] -translate-x-1/2 md:top-[22%]"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-12 px-5 md:px-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-8 px-5 md:gap-12 md:px-10">
         <div>
           <h2 className="titulo-seccion text-crema">{ANATOMIA_DATA.titulo}</h2>
         </div>
 
         {/* Grilla con botella sticky (quieta) y textos fluyendo con el scroll */}
-        <div className="grid items-start gap-12 lg:grid-cols-12">
-          {/* Botella sticky: se mantiene quieta mientras scrolleas */}
-          <div className="sticky top-24 z-20 flex h-[48svh] items-center justify-center lg:top-28 lg:col-span-5 lg:h-[64svh]">
+        <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Botella sticky: en móvil ocupa el tercio superior sin bloquear toques */}
+          <div className="pointer-events-none sticky top-8 z-10 flex h-[38svh] items-center justify-center sm:h-[44svh] lg:pointer-events-auto lg:top-28 lg:z-20 lg:col-span-5 lg:h-[64svh]">
             <div
               aria-hidden="true"
-              className="absolute bottom-2 h-6 w-44 rounded-full bg-negro/95 blur-md"
+              className="absolute bottom-2 h-5 w-36 rounded-full bg-negro/95 blur-md lg:h-6 lg:w-44"
             />
 
-            <div className="relative h-full w-[195px] sm:w-[230px]">
+            <div className="relative h-full w-[155px] sm:w-[195px] lg:w-[230px]">
               <Image
                 src={VINOS.isabella.imagen.src}
                 alt={VINOS.isabella.imagen.alt}
                 fill
-                sizes="(max-width: 768px) 230px, 260px"
+                sizes="(max-width: 1023px) 195px, 260px"
                 className="object-contain drop-shadow-[0_28px_46px_rgba(0,0,0,0.85)]"
               />
 
@@ -143,7 +182,7 @@ export function AnatomiaBotella() {
                 className="pointer-events-none absolute inset-y-6 left-1/3 w-6 rounded-full bg-gradient-to-b from-blanco/30 via-crema/10 to-transparent opacity-50 blur-md mix-blend-screen"
               />
 
-              {ANATOMIA_DATA.puntos.map((punto, indice) => {
+              {ANATOMIA_DATA.puntos.map((punto) => {
                 const seleccionado = punto.id === activoId;
                 return (
                   <button
@@ -154,7 +193,7 @@ export function AnatomiaBotella() {
                     aria-pressed={seleccionado}
                     style={{ top: punto.top, left: punto.left }}
                     className={cn(
-                      "absolute z-30 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-transform duration-300",
+                      "pointer-events-auto absolute z-30 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-transform duration-300",
                       seleccionado ? "scale-125" : "hover:scale-110",
                     )}
                   >
@@ -173,16 +212,16 @@ export function AnatomiaBotella() {
             </div>
           </div>
 
-          {/* Textos abiertos espaciados verticalmente sin fondo negro ni números */}
-          <div className="space-y-28 py-12 lg:col-span-7 lg:space-y-44 lg:py-24">
+          {/* Textos abiertos: en móvil llevan velo radial suave para leer sobre la botella */}
+          <div className="relative z-20 space-y-24 pt-6 pb-8 lg:col-span-7 lg:space-y-44 lg:py-24">
             {ANATOMIA_DATA.puntos.map((punto) => (
               <article
                 key={punto.id}
                 data-anatomia-item
                 onMouseEnter={() => setActivoId(punto.id)}
-                className="max-w-2xl space-y-4 py-4"
+                className="velo-lectura-movil max-w-2xl space-y-3 rounded-3xl px-4 py-5 lg:space-y-4 lg:rounded-none lg:px-0 lg:py-4"
               >
-                <h3 className="font-titulo text-3xl text-cobre md:text-4xl lg:text-5xl">
+                <h3 className="font-titulo text-2xl text-cobre sm:text-3xl md:text-4xl lg:text-5xl">
                   {punto.titulo}
                 </h3>
                 <p className="text-base leading-relaxed text-crema md:text-lg lg:text-xl">

@@ -54,7 +54,7 @@ export function Presentaciones() {
     <section
       id="presentaciones"
       ref={ref}
-      className="seccion flex min-h-svh flex-col justify-between py-24 md:py-32"
+      className="seccion flex min-h-svh flex-col justify-between py-20 md:py-32"
       style={{ background: FONDOS_SECCION.presentaciones.background }}
     >
       {/* Resplandor interno cobre medio sin filter: blur */}
@@ -79,11 +79,11 @@ export function Presentaciones() {
         tono="crema"
         opacidad={0.14}
         parallax={4}
-        tamano="clamp(4rem, 16vw, 14.5rem)"
-        className="left-1/2 top-[24%] z-[2] -translate-x-1/2"
+        tamano="clamp(3.2rem, 16vw, 14.5rem)"
+        className="left-1/2 top-[18%] z-[2] -translate-x-1/2 md:top-[24%]"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-12 px-5 md:px-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-10 px-5 md:gap-12 md:px-10">
         {/* Cabecera */}
         <div className="mx-auto max-w-2xl space-y-3 text-center">
           <h2 className="titulo-seccion text-crema">
@@ -95,18 +95,18 @@ export function Presentaciones() {
         </div>
 
         {/* Comparativa a escala relativa */}
-        <div className="grid items-end gap-8 md:grid-cols-2">
+        <div className="grid items-end gap-6 md:grid-cols-2 md:gap-8">
           {/* Botella Grande 750 ml */}
           <article
             data-pres-entrada
-            className="flex flex-col items-center gap-6 rounded-3xl border border-crema/15 bg-negro/55 p-6 text-center backdrop-blur-md md:p-8"
+            className="flex flex-col items-center gap-5 rounded-3xl border border-crema/15 bg-negro/55 p-5 text-center backdrop-blur-md sm:p-6 md:gap-6 md:p-8"
           >
-            <div className="relative flex h-[320px] w-full items-end justify-center sm:h-[380px]">
+            <div className="relative flex h-[240px] w-full items-end justify-center sm:h-[300px] md:h-[380px]">
               <div
                 aria-hidden="true"
-                className="absolute bottom-0 h-5 w-36 rounded-full bg-negro/95 blur-md"
+                className="absolute bottom-0 h-5 w-32 rounded-full bg-negro/95 blur-md md:w-36"
               />
-              <div className="relative h-full w-[140px]">
+              <div className="relative h-full w-[125px] md:w-[140px]">
                 <Image
                   src={VINOS.isabella.imagen.src}
                   alt={`${grande.nombre} ${grande.volumenMl} ml`}
@@ -141,18 +141,17 @@ export function Presentaciones() {
             </div>
           </article>
 
-          {/* Piba Personal 180 ml (escala relativa más pequeña) */}
+          {/* Piba Personal 180 ml (escala relativa más pequeña, sin aire muerto en móvil) */}
           <article
             data-pres-entrada
-            className="flex flex-col items-center gap-6 rounded-3xl border border-crema/15 bg-negro/55 p-6 text-center backdrop-blur-md md:p-8"
+            className="flex flex-col items-center gap-5 rounded-3xl border border-crema/15 bg-negro/55 p-5 text-center backdrop-blur-md sm:p-6 md:gap-6 md:p-8"
           >
-            <div className="relative flex h-[320px] w-full items-end justify-center sm:h-[380px]">
+            <div className="relative flex h-[155px] w-full items-end justify-center sm:h-[190px] md:h-[380px]">
               <div
                 aria-hidden="true"
-                className="absolute bottom-0 h-4 w-28 rounded-full bg-negro/95 blur-md"
+                className="absolute bottom-0 h-4 w-24 rounded-full bg-negro/95 blur-md md:w-28"
               />
-              {/* Altura proporcional ~58% frente a la botella de 750 ml */}
-              <div className="relative h-[58%] w-[105px]">
+              <div className="relative h-full w-[92px] md:h-[58%] md:w-[105px]">
                 <Image
                   src={VINOS.jengibre.imagen.src}
                   alt={`${piba.nombre} ${piba.volumenMl} ml`}
@@ -188,7 +187,12 @@ export function Presentaciones() {
 
         {/* CTA Ver carta */}
         <div data-pres-entrada className="flex justify-center">
-          <Pildora href="#carta" variante="rellena" tamano="lg">
+          <Pildora
+            href="#carta"
+            variante="rellena"
+            tamano="lg"
+            className="w-full sm:w-auto"
+          >
             {PRESENTACIONES_DATA.cta}
           </Pildora>
         </div>
