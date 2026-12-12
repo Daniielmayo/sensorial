@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Arimo, Trocchi } from "next/font/google";
 
+import { Grano } from "@/components/kit/Grano";
 import { ScrollSuave } from "@/components/ScrollSuave";
 
 import "./globals.css";
@@ -56,8 +57,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-svh bg-negro font-cuerpo text-crema antialiased">
         <ScrollSuave />
         {children}
-        {/* Grano sutil sobre toda la página (<4% de opacidad). */}
-        <div className="grano" aria-hidden="true" />
+        {/* Overlay de película: una sola instancia en toda la página. */}
+        <Grano />
       </body>
     </html>
   );

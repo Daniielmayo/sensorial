@@ -1,35 +1,72 @@
 "use client";
 
-import { useRevelarAlScroll } from "@/hooks/useAnimaciones";
+import { PALABRAS } from "@/lib/contenido";
 import { MARCA } from "@/lib/contenido";
+import { FONDOS } from "@/lib/estetica";
+import { CirculoFlecha } from "./kit/CirculoFlecha";
+import { FondoOrganico } from "./kit/FondoOrganico";
+import { FondoSeccion } from "./kit/FondoSeccion";
+import { Microtexto } from "./kit/Microtexto";
+import { Pildora } from "./kit/Pildora";
+import { Rayos } from "./kit/Rayos";
+import { Script } from "./kit/Script";
+import { WordmarkGigante } from "./kit/WordmarkGigante";
 import { RedNodos } from "./RedNodos";
 
-/** CTA de WhatsApp y cobertura de distribución. */
+/**
+ * Dónde conseguirlos: la segunda sección silenciosa.
+ *
+ * Palabra gigante BRINDA detrás del CTA, una sola píldora grande con círculo de
+ * flecha y la cobertura en script. Nada más compite por la atención.
+ */
 export function Contacto() {
-  const ref = useRevelarAlScroll<HTMLElement>();
-
   return (
     <section
-      ref={ref}
       id="contacto"
       aria-labelledby="contacto-titulo"
-      className="relative overflow-hidden bg-negro py-[16svh] md:py-[20svh]"
+      className="relative isolate overflow-clip py-[18svh] md:py-[22svh]"
+      style={{ ["--acento" as string]: FONDOS.contacto.acento }}
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 55%, rgba(106,16,47,0.3) 0%, rgba(14,11,10,0) 62%)",
-        }}
+      <FondoSeccion fondo={FONDOS.contacto} posicionHalo="50% 55%" />
+
+      <FondoOrganico
+        src="/flotante-jamaica.png"
+        className="bottom-[-10%] left-[-8%] h-[60%] w-[45%]"
+        tono={FONDOS.contacto.arriba}
+        opacidad={0.14}
+        desenfoque={44}
       />
+
+      <WordmarkGigante
+        texto={PALABRAS.contacto}
+        className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        tamano="clamp(4.5rem, 28vw, 20rem)"
+        opacidad={0.09}
+        tono="crema"
+        parallax={1.5}
+      />
+
       <RedNodos
-        className="absolute inset-0 h-full w-full opacity-25 [mask-image:radial-gradient(ellipse_at_center,black_5%,transparent_65%)]"
+        className="absolute inset-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_5%,transparent_65%)]"
         tono="cobre"
         opacidad={0.3}
       />
 
-      <div className="relative mx-auto max-w-3xl px-6 text-center md:px-10">
+      <Rayos
+        intensidad={0.35}
+        angulo={-26}
+        cantidad={2}
+        color="rgba(189, 97, 42, 0.12)"
+      />
+
+      <Microtexto className="left-5 top-8 md:left-10 md:top-10">
+        Distribución
+      </Microtexto>
+      <Microtexto className="right-5 top-8 text-right md:right-10 md:top-10">
+        Pedidos por WhatsApp
+      </Microtexto>
+
+      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center md:px-10">
         <div data-revelar className="flex flex-col items-center">
           <span className="etiqueta text-cobre">Dónde conseguirlos</span>
 
@@ -44,50 +81,27 @@ export function Contacto() {
             Escríbenos y te contamos cómo llevar una botella a tu mesa.
           </p>
 
-          <a
+          <Pildora
             href={MARCA.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primario mt-9"
+            externo
+            variante="rellena"
+            tamano="lg"
+            className="mt-9 w-full max-w-[320px] justify-center gap-4 whitespace-nowrap pr-2 tracking-[0.18em] md:max-w-none md:w-auto md:tracking-[0.26em]"
             aria-label="Escríbenos por WhatsApp"
           >
-            <IconoWhatsApp />
             Escríbenos por WhatsApp
-          </a>
+            <CirculoFlecha direccion="diagonal" tamano={40} />
+          </Pildora>
 
-          <p className="mt-8 max-w-md text-[15px] leading-relaxed text-crema/85">
+          <Script tono="crema" className="mt-9 max-w-md">
             {MARCA.distribucion}
-          </p>
+          </Script>
 
-          <p className="mt-4 text-[13px] leading-relaxed text-crema/45">
+          <p className="mt-5 text-[13px] leading-relaxed text-crema/45">
             [completar: horarios de atención y puntos de venta]
           </p>
         </div>
       </div>
     </section>
-  );
-}
-
-function IconoWhatsApp() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M12 3.4a8.6 8.6 0 0 0-7.4 12.9L3.4 20.6l4.4-1.1A8.6 8.6 0 1 0 12 3.4Z"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8.9 8.1c.2-.5.4-.5.6-.5h.5c.2 0 .4 0 .6.5l.7 1.5c.1.2.1.4 0 .6l-.4.5c-.2.2-.3.4-.1.7.4.7 1 1.3 1.7 1.7.3.2.5.2.7-.1l.5-.6c.2-.2.4-.3.7-.2l1.5.7c.4.2.5.3.5.5 0 .3-.2 1.3-.8 1.8-.6.5-1.4.8-2.2.7-1.4-.1-3-1-4.2-2.2-1.2-1.2-2.1-2.8-2.2-4.2-.1-.8.3-1.6.8-2.2.3-.3.5-.4.7-.5Z"
-        fill="currentColor"
-      />
-    </svg>
   );
 }

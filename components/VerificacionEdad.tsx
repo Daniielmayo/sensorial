@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Logo } from "@/components/Logo";
+import { Microtexto } from "@/components/kit/Microtexto";
+import { Pildora } from "@/components/kit/Pildora";
+import { Rayos } from "@/components/kit/Rayos";
+import { WordmarkGigante } from "@/components/kit/WordmarkGigante";
+import { PALABRAS } from "@/lib/contenido";
+import { FONDOS, gradiente, halo } from "@/lib/estetica";
 
 const CLAVE_EDAD = "sensorial:mayor-de-edad";
 
@@ -28,9 +34,14 @@ const suscribirMontaje = () => () => {};
 
 /**
  * Verificación de mayoría de edad.
+ *
+ * Es la primera impresión de la marca, así que no se comporta como un modal
+ * genérico: ocupa la pantalla, usa el degradado vino→negro, la palabra gigante
+ * difuminada y las píldoras compartidas.
+ *
  * La respuesta se guarda solo en sessionStorage y siempre dentro de try/catch.
- * El modal se monta únicamente en el cliente: el servidor no puede leer la
- * sesión y renderizarlo con estado viejo provocaba un salto de foco.
+ * Se monta únicamente en el cliente: el servidor no puede leer la sesión y
+ * renderizarlo con estado viejo provocaba un salto de foco.
  */
 export function VerificacionEdad() {
   const montado = useSyncExternalStore(suscribirMontaje, () => true, () => false);
@@ -55,7 +66,7 @@ export function VerificacionEdad() {
     };
   }, [montado, estado]);
 
-  // Enfoca la primera opción y encierra el foco dentro del modal.
+  // Enfoca la primera opción y encierra el foco dentro del diálogo.
   useEffect(() => {
     if (!montado) return;
 
@@ -104,11 +115,12 @@ export function VerificacionEdad() {
 
     setRespuesta(valor);
 
-    // Al cerrar el modal el foco vuelve al inicio del documento para que el
-    // recorrido con teclado siga un orden predecible.
+    // Al cerrar el diálogo el foco pasa al contenido principal para que el
+    // recorrido con teclado siga un orden predecible sin mostrar el enlace de
+    // salto a quien entró con el mouse.
     if (valor === "si") {
       requestAnimationFrame(() => {
-        document.querySelector<HTMLElement>(".saltar")?.focus();
+        document.querySelector<HTMLElement>("#contenido")?.focus();
       });
     }
   }
@@ -126,6 +138,8 @@ export function VerificacionEdad() {
   if (!montado) return null;
   if (estado === "si") return null;
 
+  const pendiente = estado === "pendiente";
+
   return (
     <div
       ref={cajaRef}
@@ -133,74 +147,118 @@ export function VerificacionEdad() {
       aria-modal="true"
       aria-labelledby="edad-titulo"
       aria-describedby="edad-descripcion"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-negro px-6"
+      className="fixed inset-0 z-[100] flex flex-col overflow-hidden"
+      style={{
+        background: gradiente(FONDOS.gate),
+        ["--acento" as string]: FONDOS.gate.acento,
+      }}
     >
-      <div className="w-full max-w-sm text-center">
-        <Logo tamano={46} className="justify-center" />
-        <div className="mx-auto mt-9 h-px w-12 bg-cobre/70" aria-hidden="true" />
+      {/* Halo cálido y palabra gigante difuminada: fondo editorial. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{ background: halo(FONDOS.gate, "50% 55%") }}
+      />
+      <WordmarkGigante
+        texto={PALABRAS.gate}
+        className="left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2"
+        tamano="clamp(4rem, 20vw, 15rem)"
+        opacidad={0.09}
+        desenfoque={13}
+        tono="crema"
+        parallax={0}
+      />
+      <Rayos intensidad={0.75} angulo={-24} cantidad={3} color="rgba(189, 97, 42, 0.18)" />
 
-        {estado === "no" ? (
+      {/* Grano local: el overlay global queda por debajo de este diálogo. */}
+      <div aria-hidden="true" className="grano-local" />
+
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
+        <Logo tamano={44} className="justify-center" />
+
+        {pendiente ? (
           <>
             <h2
               id="edad-titulo"
-              className="titulo mt-8 text-[clamp(2rem,7vw,2.8rem)]"
-            >
-              Gracias por tu honestidad.
-            </h2>
-            <p
-              id="edad-descripcion"
-              className="mt-5 text-[15px] leading-relaxed text-crema/75"
-            >
-              Este sitio es solo para mayores de edad. Vuelve cuando cumplas
-              18.
-            </p>
-            <button
-              type="button"
-              onClick={corregirRespuesta}
-              className="mt-9 inline-flex min-h-12 items-center justify-center border border-cobre/60 px-7 text-[11px] uppercase tracking-[0.28em] text-crema transition-colors duration-300 hover:border-cobre hover:text-cobre"
-            >
-              Corregir respuesta
-            </button>
-          </>
-        ) : (
-          <>
-            <h2
-              id="edad-titulo"
-              className="titulo mt-8 text-[clamp(2.2rem,8vw,3.1rem)]"
+              className="titulo mt-10 max-w-[13ch] text-[clamp(2.3rem,9vw,4.2rem)]"
             >
               ¿Eres mayor de edad?
             </h2>
             <p
               id="edad-descripcion"
-              className="mt-5 text-[15px] leading-relaxed text-crema/75"
+              className="mt-5 max-w-sm text-[15px] leading-relaxed text-crema/70"
             >
               Para entrar a SENSORIAL necesitamos confirmar que tienes 18 años o
               más.
             </p>
 
-            <div className="mt-9 flex flex-col gap-3">
-              <button
-                type="button"
+            <div className="mt-10 flex w-full max-w-xs flex-col items-center gap-3">
+              <Pildora
+                variante="rellena"
+                tamano="lg"
                 onClick={() => responder("si")}
-                className="btn-primario w-full"
+                className="w-full justify-center"
               >
                 Sí, soy mayor de edad
-              </button>
-              <button
-                type="button"
+              </Pildora>
+              <Pildora
+                variante="contorno"
                 onClick={() => responder("no")}
-                className="inline-flex min-h-12 w-full items-center justify-center border border-cobre/45 px-7 text-[11px] uppercase tracking-[0.28em] text-crema/85 transition-colors duration-300 hover:border-cobre hover:text-cobre"
+                className="w-full justify-center"
               >
                 No
-              </button>
+              </Pildora>
             </div>
+          </>
+        ) : (
+          <>
+            <h2
+              id="edad-titulo"
+              className="titulo mt-10 max-w-[14ch] text-[clamp(2rem,7vw,3.4rem)]"
+            >
+              Gracias por tu honestidad.
+            </h2>
+            <p
+              id="edad-descripcion"
+              className="mt-5 max-w-sm text-[15px] leading-relaxed text-crema/70"
+            >
+              Este sitio es solo para mayores de edad. Vuelve cuando cumplas 18.
+            </p>
+            <Pildora
+              variante="contorno"
+              onClick={corregirRespuesta}
+              className="mt-9"
+            >
+              Corregir respuesta
+            </Pildora>
           </>
         )}
       </div>
 
-      <p className="absolute bottom-6 left-1/2 w-full max-w-md -translate-x-1/2 px-6 text-center text-[9px] uppercase tracking-[0.24em] text-crema/40">
-        El exceso de alcohol es perjudicial para la salud
-      </p>
+      {/* Microtextos de esquina y leyenda legal. */}
+      <Microtexto
+        tono="tenue"
+        decorativo={false}
+        className="left-5 top-5 text-left md:left-8 md:top-7"
+      >
+        Solo para mayores de edad
+      </Microtexto>
+      <Microtexto
+        tono="tenue"
+        decorativo={false}
+        className="right-5 top-5 text-right md:right-8 md:top-7"
+      >
+        {/* En móvil se acorta para no chocar con la esquina izquierda. */}
+        <span className="md:hidden">Medellín</span>
+        <span className="hidden md:inline">Medellín · Colombia</span>
+      </Microtexto>
+      <Microtexto
+        tono="tenue"
+        decorativo={false}
+        className="bottom-5 left-1/2 w-full max-w-md -translate-x-1/2 px-6 text-center"
+      >
+        {`El exceso de alcohol es perjudicial para la salud`}
+      </Microtexto>
     </div>
   );
 }

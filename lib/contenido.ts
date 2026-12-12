@@ -22,6 +22,10 @@ export type CapituloBotellaData = {
   eyebrow: string;
   numeral: string;
   titulo: string;
+  /** Palabra gigante que vive detrás de la botella. */
+  palabra: string;
+  /** Verdadero si el capítulo es de alta densidad visual. */
+  ruidoso: boolean;
   subtitulo: string;
   imagen: {
     src: string;
@@ -60,13 +64,15 @@ export const ISABELLA: CapituloBotellaData = {
   eyebrow: "Capítulo I · Vino tinto",
   numeral: "01",
   titulo: "Isabella Tinto",
+  palabra: "ISABELLA",
+  ruidoso: true,
   subtitulo:
     "El capítulo que abre el viaje: un tinto para volver a lo esencial y compartir sin prisa.",
   imagen: {
-    src: "/botella-isabella.webp",
+    src: "/bottle/bottle-isabella.webp",
     alt: "Botella de Isabella Tinto de SENSORIAL con su etiqueta crema y la red de nodos grabada",
-    width: 800,
-    height: 2000,
+    width: 584,
+    height: 2203,
   },
   paleta: "vino",
   sentidoRotacion: -1,
@@ -108,13 +114,15 @@ export const JENGIBRE: CapituloBotellaData = {
   eyebrow: "Capítulo II · Jengibre y flor de jamaica",
   numeral: "02",
   titulo: "Jengibre Flor de Jamaica",
+  palabra: "JENGIBRE",
+  ruidoso: true,
   subtitulo:
     "Un giro inesperado: jengibre y flor de jamaica en una misma copa.",
   imagen: {
-    src: "/botella-jengibre.webp",
+    src: "/bottle/bottle-jamaica.webp",
     alt: "Botella de Jengibre Flor de Jamaica de SENSORIAL con etiqueta crema y flor de jamaica coral",
-    width: 800,
-    height: 2000,
+    width: 589,
+    height: 2110,
   },
   paleta: "coral",
   sentidoRotacion: 1,
@@ -151,26 +159,51 @@ export const JENGIBRE: CapituloBotellaData = {
   ],
 };
 
+/**
+ * Ideas de maridaje. La imagen es un recorte orgánico de apoyo:
+ * [completar] reemplazar por fotografía real de cada preparación.
+ */
 export const MARIDAJES = [
   {
     numero: "01",
     titulo: "[completar: idea de maridaje 01]",
     texto:
       "[completar: alimento o preparación que se tiene en casa y por qué funciona con los vinos]",
+    imagen: { src: "/flotante-uvas.png", alt: "" },
+    tono: "rgba(106, 16, 47, 0.55)",
   },
   {
     numero: "02",
     titulo: "[completar: idea de maridaje 02]",
     texto:
       "[completar: alimento o preparación que se tiene en casa y por qué funciona con los vinos]",
+    imagen: { src: "/flotante-jamaica.png", alt: "" },
+    tono: "rgba(242, 107, 91, 0.32)",
   },
   {
     numero: "03",
     titulo: "[completar: idea de maridaje 03]",
     texto:
       "[completar: alimento o preparación que se tiene en casa y por qué funciona con los vinos]",
+    imagen: { src: "/flotante-jengibre.png", alt: "" },
+    tono: "rgba(189, 97, 42, 0.4)",
   },
 ];
+
+/**
+ * Palabra gigante de cada sección. Es parte de la identidad: nunca se elimina,
+ * solo se reduce o se parte en móvil.
+ */
+export const PALABRAS = {
+  gate: "SENSORIAL",
+  hero: "SENSORIAL",
+  manifiesto: "SENTIR",
+  transicionA: "ISABELLA",
+  transicionB: "JENGIBRE",
+  maridaje: "MESA",
+  contacto: "BRINDA",
+  footer: "SENSORIAL",
+} as const;
 
 /**
  * [completar] Redes sociales reales de la marca.

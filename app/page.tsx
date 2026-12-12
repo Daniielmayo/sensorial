@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { Manifiesto } from "@/components/Manifiesto";
 import { Maridaje } from "@/components/Maridaje";
+import { ReveladoGlobal } from "@/components/kit/ReveladoGlobal";
 import { Transicion } from "@/components/Transicion";
 import { VerificacionEdad } from "@/components/VerificacionEdad";
 import { ISABELLA, JENGIBRE } from "@/lib/contenido";
@@ -16,8 +17,9 @@ export default function Home() {
       </a>
 
       <VerificacionEdad />
+      <ReveladoGlobal />
 
-      <main id="contenido">
+      <main id="contenido" tabIndex={-1} className="outline-none">
         <Hero />
         <Manifiesto />
         <CapituloBotella {...ISABELLA} />

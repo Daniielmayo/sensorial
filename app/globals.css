@@ -130,8 +130,9 @@
   .panel-movil {
     background: linear-gradient(
       to top,
-      var(--negro) 6%,
-      rgba(14, 11, 10, 0.95) 55%,
+      var(--negro) 0%,
+      rgba(14, 11, 10, 0.97) 55%,
+      rgba(14, 11, 10, 0.88) 82%,
       rgba(14, 11, 10, 0) 100%
     );
   }
@@ -165,15 +166,219 @@
 }
 
 /* Grano editorial muy sutil sobre el fondo. */
+.grano,
+.grano-local {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+}
+
 .grano {
   position: fixed;
   inset: 0;
   z-index: 60;
-  pointer-events: none;
   opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  mix-blend-mode: overlay;
+}
+
+/* Variante para superficies que quedan por encima del overlay global. */
+.grano-local {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+}
+
+/* ------------------------------------------------------------------ */
+/* Kit editorial orgánico analógico                                    */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  /* Etiquetas de esquina compartidas por todas las secciones. */
+  .microtexto {
+    font-family: var(--font-cuerpo);
+    font-size: 0.6875rem;
+    line-height: 1.45;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* En móvil los microtextos se aprietan para no chocar en las esquinas. */
+  @media (max-width: 767px) {
+    .microtexto {
+      letter-spacing: 0.14em;
+    }
+  }
+
+  /* Acento en cursiva: máximo uno por sección. */
+  .script {
+    font-family: var(--font-titulo);
+    font-style: italic;
+    font-size: clamp(1.05rem, 2.6vw, 1.6rem);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+  }
+
+  /* Botón compartido: borde de 1px, misma forma y comportamiento. */
+  .pildora {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--cobre) 65%, transparent);
+    padding: 0.85rem 1.5rem;
+    font-family: var(--font-cuerpo);
+    font-size: 0.6875rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease,
+      border-color 0.4s ease,
+      transform 0.4s ease;
+  }
+
+  .pildora--rellena {
+    background: var(--vino);
+    color: var(--crema);
+  }
+
+  .pildora--contorno {
+    background: color-mix(in srgb, var(--negro) 35%, transparent);
+    color: var(--crema);
+    backdrop-filter: blur(6px);
+  }
+
+  .pildora:hover {
+    border-color: var(--crema);
+    background: var(--crema);
+    color: var(--negro);
+  }
+
+  /* El foco no invierte el relleno: solo refuerza el borde y deja el outline. */
+  .pildora:focus-visible {
+    border-color: var(--crema);
+  }
+
+  .pildora--lg {
+    min-height: 58px;
+    padding: 1.05rem 2rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.26em;
+  }
+
+  .circulo-flecha {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  }
+
+  /* Tarjetas translúcidas de los capítulos. */
+  .tarjeta-nota {
+    border: 1px solid color-mix(in srgb, var(--cobre) 34%, transparent);
+    background: color-mix(in srgb, var(--negro) 46%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Protección de lectura sobre la palabra gigante: radial, sin bordes duros. */
+  .panel-lectura {
+    background: radial-gradient(
+      ellipse 92% 100% at 26% 50%,
+      rgba(14, 11, 10, 0.92) 0%,
+      rgba(14, 11, 10, 0.74) 46%,
+      rgba(14, 11, 10, 0) 78%
+    );
+  }
+
+  .panel-lectura--derecha {
+    background: radial-gradient(
+      ellipse 92% 100% at 74% 50%,
+      rgba(14, 11, 10, 0.92) 0%,
+      rgba(14, 11, 10, 0.74) 46%,
+      rgba(14, 11, 10, 0) 78%
+    );
+  }
+}
+
+/* Bandas de luz: CSS puro, sin JS por sección. La máscara vertical evita que
+   el degradado corte en seco contra el borde de cada sección. */
+.rayos {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+}
+
+.rayos .rayo {
+  position: absolute;
+  top: -35%;
+  height: 170%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--rayo-color) 45%,
+    transparent 100%
+  );
+  filter: blur(16px);
+  animation: rayo-deriva 14s ease-in-out infinite;
+}
+
+.destello {
+  animation: destello-pulso 5.5s ease-in-out infinite;
+}
+
+@keyframes rayo-deriva {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes destello-pulso {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* Atenuación cuando el muestreo detecta menos de 50 fps en móvil. */
+html[data-rendimiento="bajo"] .grano,
+html[data-rendimiento="bajo"] .grano-local {
+  opacity: 0.016 !important;
+}
+
+html[data-rendimiento="bajo"] .rayos {
+  opacity: 0.4 !important;
+}
+
+html[data-rendimiento="bajo"] .flotante {
+  display: none !important;
+}
+
+html[data-rendimiento="bajo"] .destello {
+  animation: none;
+  opacity: 0.6;
 }
 
 /* Respeta la preferencia de movimiento reducido. */
@@ -184,5 +389,18 @@
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destello {
+    animation: none;
+    opacity: 0.85;
+    transform: none;
+  }
+
+  .rayos .rayo {
+    animation: none;
+    opacity: 0.8;
   }
 }
