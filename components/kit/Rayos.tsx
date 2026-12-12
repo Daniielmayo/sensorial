@@ -3,25 +3,25 @@ import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 
 type RayosProps = {
-  /** Opacidad global del grupo (0 a 1). */
+  /** Opacidad global del grupo (recomendado 0.06 a 0.12 en el degradado). */
   intensidad?: number;
-  /** Inclinación de las bandas en grados. */
+  /** Inclinación de las bandas en grados (-20° por defecto). */
   angulo?: number;
-  /** Color de la luz; normalmente un acento de la paleta con alfa. */
+  /** Color de la luz; por defecto crema a transparente. */
   color?: string;
-  /** Cantidad de bandas. Menos bandas = sección más silenciosa. */
+  /** Cantidad de bandas (3 a 4 bandas diagonales). */
   cantidad?: number;
   className?: string;
 };
 
 /**
- * Bandas diagonales de luz. Es puro CSS: no crea ScrollTriggers propios y
- * queda por encima del wordmark para dar atmósfera sin tapar el texto.
+ * Bandas diagonales de luz (-20°), de crema a transparente, blur suave (56px)
+ * y deriva lenta. Puro CSS para no crear ScrollTriggers por sección.
  */
 export function Rayos({
-  intensidad = 0.9,
-  angulo = -18,
-  color = "rgba(189, 97, 42, 0.16)",
+  intensidad = 1,
+  angulo = -20,
+  color = "rgba(232, 221, 204, 0.1)",
   cantidad = 4,
   className,
 }: RayosProps) {
@@ -44,10 +44,10 @@ export function Rayos({
           key={indice}
           className="rayo"
           style={{
-            left: `${10 + indice * (78 / Math.max(cantidad, 1))}%`,
-            width: `${9 + (indice % 2) * 6}%`,
+            left: `${6 + indice * (76 / Math.max(cantidad, 1))}%`,
+            width: `${10 + (indice % 2) * 5}%`,
             transform: `rotate(${angulo}deg)`,
-            animationDelay: `${indice * 1.1}s`,
+            animationDelay: `${indice * 1.4}s`,
           }}
         />
       ))}

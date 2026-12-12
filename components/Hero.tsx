@@ -3,26 +3,20 @@
 import Image from "next/image";
 import { useRef } from "react";
 
-import { PALABRAS } from "@/lib/contenido";
-import { FONDOS } from "@/lib/estetica";
+import { HERO_DATA, VINOS } from "@/data/sensorial";
+import { FONDOS_SECCION } from "@/lib/estetica";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { Destello } from "./kit/Destello";
-import { FondoSeccion } from "./kit/FondoSeccion";
 import { Microtexto } from "./kit/Microtexto";
-import { Pildora } from "./kit/Pildora";
-import { Rayos } from "./kit/Rayos";
-import { Script } from "./kit/Script";
-import { WordmarkGigante } from "./kit/WordmarkGigante";
-import { Logo } from "./Logo";
-import { RedNodos } from "./RedNodos";
+import { PuenteSeccion } from "./kit/PuenteSeccion";
 
 /**
- * Hero de 100svh.
+ * 1. HERO.
+ * - Tipografía única enorme de lado a lado (SENSORIAL) detrás de las botellas.
+ * - Entrada orgánica: cada botella sube con una leve inclinación que se asienta.
+ * - Scroll con parallax por capas: wordmark, botellas y sombra a distinta velocidad.
  *
- * Capas: degradado de marca, red de nodos, palabra gigante SENSORIAL, rayos,
- * botellas superpuestas con su sombra y destello de vidrio. Las botellas quedan
- * delante de la palabra para sostener la profundidad; el texto de lectura vive
- * sobre un velo oscuro para mantener el contraste.
+ * Cada botella usa tres capas anidadas para que las animaciones no se pisen:
+ * parallax (scroll) > entrada (GSAP) > flotación (CSS).
  */
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -31,108 +25,71 @@ export function Hero() {
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add(
-        {
-          movil: "(max-width: 767px)",
-          escritorio: "(min-width: 768px)",
-          reducido: "(prefers-reduced-motion: reduce)",
-        },
-        (contexto) => {
-          const condiciones = contexto.conditions as {
-            movil: boolean;
-            escritorio: boolean;
-            reducido: boolean;
-          };
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Entrada orgánica: suben desde abajo, giradas, y se asientan con suavidad.
+        const entrada = gsap.timeline({ defaults: { ease: "expo.out" } });
 
-          const lineas = gsap.utils.toArray<SVGPathElement>(
-            "[data-red-nodos] path",
-            ref.current,
+        entrada
+          .fromTo(
+            "[data-hero-wordmark]",
+            { opacity: 0, yPercent: 12 },
+            { opacity: 1, yPercent: 0, duration: 1.6 },
+            0,
+          )
+          .fromTo(
+            "[data-hero-entrada='jengibre']",
+            { opacity: 0, yPercent: 45, rotation: -9, scale: 0.92 },
+            { opacity: 1, yPercent: 0, rotation: 0, scale: 1, duration: 1.8 },
+            0.25,
+          )
+          .fromTo(
+            "[data-hero-entrada='isabella']",
+            { opacity: 0, yPercent: 50, rotation: 8, scale: 0.92 },
+            { opacity: 1, yPercent: 0, rotation: 0, scale: 1, duration: 1.8 },
+            0.45,
+          )
+          .fromTo(
+            "[data-hero-sombra]",
+            { opacity: 0, scaleX: 0.4 },
+            { opacity: 1, scaleX: 1, duration: 1.6, ease: "power3.out" },
+            0.6,
+          )
+          .fromTo(
+            "[data-hero-esquina]",
+            { opacity: 0 },
+            { opacity: 1, duration: 1.2, stagger: 0.08, ease: "power2.out" },
+            0.9,
           );
-          const nodos = gsap.utils.toArray<SVGCircleElement>(
-            "[data-nodo]",
-            ref.current,
-          );
 
-          // Versión estática: red completa, botellas visibles, sin animación.
-          if (condiciones.reducido) {
-            gsap.set(lineas, { strokeDasharray: "none", strokeDashoffset: 0 });
-            gsap.set(nodos, { opacity: 1, scale: 1 });
-            gsap.set("[data-hero-botella]", { opacity: 1, yPercent: 0, rotation: 0 });
-            gsap.set("[data-hero-sombra]", { opacity: 0.7, scaleX: 1 });
-            return;
-          }
+        // Parallax por capas al hacer scroll.
+        const parallax = gsap.timeline({
+          scrollTrigger: {
+            trigger: ref.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
 
-          gsap.set(lineas, { strokeDasharray: 1, strokeDashoffset: 1 });
-          gsap.set(nodos, {
-            opacity: 0,
-            scale: 0,
-            transformOrigin: "center",
-            transformBox: "fill-box",
-          });
-
-          const linea = gsap.timeline({
-            defaults: { ease: "power3.out" },
-          });
-
-          linea
-            .to(
-              lineas,
-              {
-                strokeDashoffset: 0,
-                duration: 1.6,
-                stagger: 0.012,
-                ease: "power2.inOut",
-              },
-              0,
-            )
-            .to(
-              nodos,
-              {
-                opacity: 1,
-                scale: 1,
-                duration: 0.8,
-                stagger: 0.015,
-                ease: "power2.out",
-              },
-              0.25,
-            )
-            .fromTo(
-              "[data-hero-botella]",
-              {
-                opacity: 0,
-                yPercent: 34,
-                rotation: condiciones.movil ? 5 : 7,
-              },
-              {
-                opacity: 1,
-                yPercent: 0,
-                rotation: 0,
-                duration: 1.4,
-                stagger: 0.14,
-                ease: "power4.out",
-              },
-              0.35,
-            )
-            .fromTo(
-              "[data-hero-sombra]",
-              { opacity: 0, scaleX: 0.5 },
-              { opacity: 0.7, scaleX: 1, duration: 1.2, stagger: 0.14 },
-              0.45,
-            );
-
-          // Deriva lenta del destello sobre el vidrio.
-          gsap.to("[data-hero-destello]", {
-            opacity: 0.5,
-            scale: 1.1,
-            transformOrigin: "center",
-            repeat: -1,
-            yoyo: true,
-            duration: 2.6,
-            ease: "sine.inOut",
-            delay: 1.4,
-          });
-        },
-      );
+        parallax
+          .to("[data-hero-capa='wordmark']", { yPercent: 28, ease: "none" }, 0)
+          .to(
+            "[data-hero-capa='jengibre']",
+            { yPercent: -18, rotation: -3, ease: "none" },
+            0,
+          )
+          .to(
+            "[data-hero-capa='isabella']",
+            { yPercent: -32, rotation: 2, ease: "none" },
+            0,
+          )
+          .to(
+            "[data-hero-capa='sombra']",
+            { opacity: 0, scaleX: 0.6, ease: "none" },
+            0,
+          )
+          .to("[data-hero-capa='esquinas']", { opacity: 0, ease: "none" }, 0);
+      });
 
       return () => mm.revert();
     },
@@ -141,126 +98,131 @@ export function Hero() {
 
   return (
     <section
+      id="hero"
       ref={ref}
-      id="inicio"
-      className="relative isolate flex h-[100svh] min-h-[620px] flex-col overflow-clip"
-      style={{ ["--acento" as string]: FONDOS.hero.acento }}
+      className="seccion flex min-h-svh flex-col justify-between px-5 py-6 md:px-10 md:py-8"
+      style={{ background: FONDOS_SECCION.hero.background }}
     >
-      <FondoSeccion fondo={FONDOS.hero} posicionHalo="50% 82%" />
-      <RedNodos className="absolute inset-0 -z-10 h-full w-full opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_15%,transparent_72%)]" />
-
-      {/* Palabra gigante: las botellas se superponen a su mitad inferior. */}
-      <WordmarkGigante
-        texto={PALABRAS.hero}
-        className="left-1/2 top-[46%] w-[108vw] -translate-x-1/2 -translate-y-1/2 text-center"
-        tamano="clamp(4.2rem, 23vw, 17rem)"
-        opacidad={0.13}
-        tono="crema"
-        parallax={3}
+      {/* Una sola luz de estudio direccional desde arriba a la izquierda */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 58% at 28% 22%, rgba(232, 221, 204, 0.14) 0%, rgba(106, 16, 47, 0.08) 42%, rgba(14, 11, 10, 0) 74%)",
+        }}
       />
 
-      <Rayos intensidad={0.85} angulo={-16} cantidad={4} color="rgba(189, 97, 42, 0.2)" />
+      {/* Esquinas superiores */}
+      <div
+        data-hero-capa="esquinas"
+        className="relative z-20 flex items-start justify-between text-crema/60"
+      >
+        <div data-hero-esquina>
+          <Microtexto className="static whitespace-pre-line text-left">
+            {HERO_DATA.esquinaSupIzq}
+          </Microtexto>
+        </div>
+        <div data-hero-esquina>
+          <Microtexto className="static whitespace-pre-line text-right">
+            {HERO_DATA.esquinaSupDer}
+          </Microtexto>
+        </div>
+      </div>
 
-      {/* Microtextos de esquina. */}
-      <Microtexto className="left-5 top-6 md:left-8 md:top-8">
-        Vino artesanal
-      </Microtexto>
-      <Microtexto className="right-5 top-6 text-right md:right-8 md:top-8">
-        Medellín · desde {`2020`}
-      </Microtexto>
-      <Microtexto className="bottom-6 left-5 hidden md:block md:left-8 md:bottom-8">
-        Isabella Tinto · Jengibre
-      </Microtexto>
-
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col px-5 pt-12 md:px-10 md:pt-16">
-        <header className="flex items-center justify-between gap-6">
-          <Logo tamano={34} />
-
-          {/* Navegación en píldora: solo desktop para no competir con el CTA móvil. */}
-          <nav aria-label="Secciones" className="hidden items-center gap-2 md:flex">
-            <Pildora href="#isabella-tinto" className="text-[10px]">
-              Los vinos
-            </Pildora>
-            <Pildora href="#maridaje" className="text-[10px]">
-              Maridaje
-            </Pildora>
-            <Pildora href="#contacto" className="text-[10px]">
-              Contacto
-            </Pildora>
-          </nav>
-        </header>
-
-        <div className="mt-[3svh] text-center md:mt-[4svh]">
-          <Script tono="cobre" className="mb-3">
-            el arte de cada copa
-          </Script>
-
+      {/* Escena central */}
+      <div className="relative z-10 flex flex-1 items-center justify-center">
+        <div data-hero-capa="wordmark" className="will-change-transform">
           <h1
-            data-revelar
-            className="titulo mx-auto max-w-[16ch] text-[clamp(2.4rem,8.6vw,5.4rem)]"
+            data-hero-wordmark
+            aria-label={`${HERO_DATA.wordmark}: ${HERO_DATA.titulo}`}
+            className="pointer-events-none select-none whitespace-nowrap text-center font-titulo text-[15.2vw] leading-none tracking-[-0.04em] text-crema/90"
           >
-            <span className="block">Cada copa es un viaje</span>
-            <span className="block text-crema/85">hacia tus sentidos.</span>
+            {HERO_DATA.wordmark}
           </h1>
-
-          <p
-            data-revelar
-            className="mx-auto mt-4 max-w-xs text-[15px] leading-relaxed text-crema/70 md:mt-6 md:max-w-md md:text-base"
-          >
-            Un vino artesanal de Medellín, hecho para compartir sin prisa.
-          </p>
-
-          <Pildora href="#isabella-tinto" variante="contorno" className="mt-5 md:hidden">
-            Descubrir los vinos
-          </Pildora>
         </div>
 
-        {/* Botellas del hero con su sombra elíptica y el destello del vidrio. */}
-        <div className="relative mt-auto flex w-full items-end justify-center pb-[4svh] md:pb-[5svh]">
-          <div data-hero-botella className="relative -mr-7 md:-mr-10">
-            <div className="rotate-[-5deg]">
-              <Image
-                src="/bottle/bottle-isabella.webp"
-                alt="Botella de Isabella Tinto de SENSORIAL"
-                width={584}
-                height={2203}
-                preload
-                fetchPriority="high"
-                sizes="(max-width: 767px) 40vw, 180px"
-                className="h-[clamp(180px,30svh,340px)] w-auto max-w-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] md:h-[clamp(300px,40svh,430px)]"
-              />
-            </div>
+        {/* Botellas encima del título */}
+        <div className="absolute z-20 flex flex-col items-center">
+          <div className="flex items-end justify-center">
+            {/* Jengibre y Flor de Jamaica */}
             <div
-              data-hero-sombra
-              aria-hidden="true"
-              className="absolute -bottom-2 left-1/2 h-2 w-[80%] -translate-x-1/2 rounded-[50%] bg-black/75 blur-lg md:-bottom-3 md:h-3"
-            />
+              data-hero-capa="jengibre"
+              className="relative -mr-5 mb-1 will-change-transform md:-mr-7"
+            >
+              <div
+                data-hero-entrada="jengibre"
+                className="origin-bottom will-change-transform"
+              >
+                <div
+                  className="flotar-suave relative h-[44svh] w-[125px] sm:w-[155px] md:h-[52svh] md:w-[185px]"
+                  style={{ animationDelay: "-3s" }}
+                >
+                  <Image
+                    src={VINOS.jengibre.imagen.src}
+                    alt={VINOS.jengibre.imagen.alt}
+                    fill
+                    priority
+                    sizes="(max-width: 768px) 155px, 185px"
+                    className="object-contain object-bottom drop-shadow-[0_24px_38px_rgba(0,0,0,0.75)]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Isabella Tinto */}
+            <div
+              data-hero-capa="isabella"
+              className="relative z-10 -ml-3 will-change-transform md:-ml-5"
+            >
+              <div
+                data-hero-entrada="isabella"
+                className="origin-bottom will-change-transform"
+              >
+                <div className="flotar-suave relative h-[48svh] w-[140px] sm:w-[170px] md:h-[58svh] md:w-[205px]">
+                  <Image
+                    src={VINOS.isabella.imagen.src}
+                    alt={VINOS.isabella.imagen.alt}
+                    fill
+                    priority
+                    sizes="(max-width: 768px) 170px, 205px"
+                    className="object-contain object-bottom drop-shadow-[0_28px_42px_rgba(0,0,0,0.82)]"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div data-hero-botella className="relative">
-            <div className="rotate-[4deg]">
-              <Image
-                src="/bottle/bottle-jamaica.webp"
-                alt="Botella de Jengibre Flor de Jamaica de SENSORIAL"
-                width={589}
-                height={2110}
-                loading="eager"
-                sizes="(max-width: 767px) 40vw, 180px"
-                className="h-[clamp(180px,30svh,340px)] w-auto max-w-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] md:h-[clamp(300px,40svh,430px)]"
-              />
-            </div>
+          {/* Sombra real en el piso */}
+          <div data-hero-capa="sombra" className="will-change-transform">
             <div
               data-hero-sombra
               aria-hidden="true"
-              className="absolute -bottom-2 left-1/2 h-2 w-[80%] -translate-x-1/2 rounded-[50%] bg-black/75 blur-lg md:-bottom-3 md:h-3"
+              className="mt-1 h-4 w-44 rounded-full bg-negro/95 blur-md md:w-56"
+              style={{ boxShadow: "0 8px 26px rgba(0, 0, 0, 0.9)" }}
             />
-            {/* Destello sobre el hombro de la botella. */}
-            <span data-hero-destello className="absolute right-[16%] top-[13%] z-20 hidden md:block">
-              <Destello tamano={26} className="relative" />
-            </span>
           </div>
         </div>
       </div>
+
+      {/* Esquinas inferiores */}
+      <div
+        data-hero-capa="esquinas"
+        className="relative z-20 flex items-end justify-between pb-14 text-crema/60 md:pb-10"
+      >
+        <div data-hero-esquina>
+          <Microtexto className="static whitespace-pre-line text-left">
+            {HERO_DATA.esquinaInfIzq}
+          </Microtexto>
+        </div>
+        <div data-hero-esquina>
+          <Microtexto className="static whitespace-pre-line text-right">
+            {HERO_DATA.esquinaInfDer}
+          </Microtexto>
+        </div>
+      </div>
+
+      <PuenteSeccion color="rgba(189, 97, 42, 0.08)" />
     </section>
   );
 }

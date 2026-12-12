@@ -8,6 +8,7 @@
   --cobre: #bd612a;
   --oliva: #6c634c;
   --coral: #f26b5b;
+  --blanco: #ffffff;
 }
 
 @theme inline {
@@ -17,9 +18,11 @@
   --color-cobre: var(--cobre);
   --color-oliva: var(--oliva);
   --color-coral: var(--coral);
+  --color-blanco: var(--blanco);
 
   --font-titulo: var(--font-trocchi), Georgia, "Times New Roman", serif;
   --font-cuerpo: var(--font-arimo), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-pinyon), var(--font-trocchi), Georgia, serif;
 }
 
 @layer base {
@@ -89,10 +92,10 @@
     text-wrap: balance;
   }
 
-  /* Etiquetas que imitan el wordmark SENSORIAL. */
+  /* Etiquetas que imitan el wordmark SENSORIAL: Arimo ligera, 0.3em, 11-12px. */
   .etiqueta {
     font-family: var(--font-cuerpo);
-    font-size: 0.6875rem;
+    font-size: 0.72rem;
     font-weight: 400;
     line-height: 1.4;
     letter-spacing: 0.3em;
@@ -165,7 +168,7 @@
   }
 }
 
-/* Grano editorial muy sutil sobre el fondo. */
+/* Grano de película vivo por pasos (opacidad 0.10 a 0.18). */
 .grano,
 .grano-local {
   pointer-events: none;
@@ -178,14 +181,33 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  opacity: 0.032;
+  opacity: 0.13;
+  animation: grano-pasos 0.7s steps(4) infinite;
+}
+
+@keyframes grano-pasos {
+  0% {
+    background-position: 0 0;
+  }
+  25% {
+    background-position: -32px 18px;
+  }
+  50% {
+    background-position: 24px -26px;
+  }
+  75% {
+    background-position: -14px -12px;
+  }
+  100% {
+    background-position: 0 0;
+  }
 }
 
 /* Variante para superficies que quedan por encima del overlay global. */
 .grano-local {
   position: absolute;
   inset: 0;
-  opacity: 0.05;
+  opacity: 0.11;
 }
 
 /* ------------------------------------------------------------------ */
@@ -209,12 +231,12 @@
     }
   }
 
-  /* Acento en cursiva: máximo uno por sección. */
+  /* Acento en cursiva (Pinyon Script): máximo uno por sección. */
   .script {
-    font-family: var(--font-titulo);
-    font-style: italic;
-    font-size: clamp(1.05rem, 2.6vw, 1.6rem);
-    line-height: 1.25;
+    font-family: var(--font-script);
+    font-style: normal;
+    font-size: clamp(1.45rem, 3.2vw, 2.35rem);
+    line-height: 1.15;
     letter-spacing: 0.01em;
   }
 
@@ -332,8 +354,8 @@
     var(--rayo-color) 45%,
     transparent 100%
   );
-  filter: blur(16px);
-  animation: rayo-deriva 14s ease-in-out infinite;
+  filter: blur(56px);
+  animation: rayo-deriva 16s ease-in-out infinite;
 }
 
 .destello {
@@ -381,6 +403,44 @@ html[data-rendimiento="bajo"] .destello {
   opacity: 0.6;
 }
 
+@keyframes brillo-metalico {
+  0% {
+    transform: translateX(-160%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+.brillo-metalico {
+  animation: brillo-metalico 5.5s ease-in-out infinite;
+}
+
+@keyframes flotar-suave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.flotar-suave {
+  animation: flotar-suave 6s ease-in-out infinite;
+}
+
+/* Regla anti-costura entre secciones y transparencia forzada en pin-spacer. */
+.seccion {
+  position: relative;
+  margin-top: -2px;
+  padding-top: 2px;
+}
+
+.pin-spacer {
+  background: transparent !important;
+}
+
 /* Respeta la preferencia de movimiento reducido. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -393,6 +453,11 @@ html[data-rendimiento="bajo"] .destello {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .grano {
+    animation: none;
+    opacity: 0.08;
+  }
+
   .destello {
     animation: none;
     opacity: 0.85;

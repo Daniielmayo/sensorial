@@ -4,39 +4,42 @@ import { cn } from "@/lib/cn";
 
 type FondoOrganicoProps = {
   src: string;
-  /** Vacío por defecto: la capa es decorativa. */
   alt?: string;
   className?: string;
-  /** Tinte de la sección para fundir la fotografía con el degradado. */
-  tono?: string;
+  /** Modo de fusión con el fondo de la sección. */
+  mezcla?: "soft-light" | "luminosity";
   opacidad?: number;
-  desenfoque?: number;
-  /** Acercamiento del recorte: permite leer el elemento orgánico. */
   escala?: number;
-  /** Máscara que disuelve la franja en el fondo. */
+  /** Máscara elíptica por los 4 lados para evitar cualquier borde recto. */
   mascara?: string;
+  /** Props legacy opcionales para compatibilidad de tipos. */
+  tono?: string;
+  desenfoque?: number;
 };
 
+const MASCARA_CUATRO_LADOS =
+  "radial-gradient(ellipse 52% 52% at 50% 50%, black 22%, rgba(0, 0, 0, 0.45) 48%, transparent 74%)";
+
 /**
- * Franja de fotografía orgánica fundida con el fondo de la sección.
- * Usa `mask-image` para que no exista un borde duro entre foto y color.
+ * Capa fotográfica orgánica fundida por los cuatro lados con `mask-image`
+ * elíptica y `mix-blend-mode: soft-light` o `luminosity`, sin bordes rectos.
  */
 export function FondoOrganico({
   src,
   alt = "",
   className,
-  tono = "rgba(14, 11, 10, 0.55)",
-  opacidad = 0.45,
-  desenfoque = 14,
-  escala = 1.18,
-  mascara = "linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%)",
+  mezcla = "soft-light",
+  opacidad = 0.3,
+  escala = 1.08,
+  mascara = MASCARA_CUATRO_LADOS,
 }: FondoOrganicoProps) {
   return (
     <div
       aria-hidden={alt === "" || undefined}
-      className={cn("pointer-events-none absolute overflow-hidden", className)}
+      className={cn("pointer-events-none absolute", className)}
       style={{
         opacity: opacidad,
+        mixBlendMode: mezcla,
         maskImage: mascara,
         WebkitMaskImage: mascara,
       }}
@@ -45,17 +48,10 @@ export function FondoOrganico({
         src={src}
         alt={alt}
         fill
-        sizes="100vw"
-        className="object-cover"
+        sizes="85vw"
+        className="object-contain"
         style={{
-          filter: `blur(${desenfoque}px) saturate(0.85)`,
           transform: `scale(${escala})`,
-        }}
-      />
-      <div
-        className="absolute inset-0"
-        style={{
-          background: `linear-gradient(180deg, ${tono} 0%, rgba(14, 11, 10, 0) 55%, ${tono} 100%)`,
         }}
       />
     </div>

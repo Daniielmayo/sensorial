@@ -1,13 +1,17 @@
-import { CapituloBotella } from "@/components/CapituloBotella";
-import { Contacto } from "@/components/Contacto";
-import { Footer } from "@/components/Footer";
+import { AnatomiaBotella } from "@/components/AnatomiaBotella";
+import { CapituloVino } from "@/components/CapituloVino";
+import { CarritoDrawer } from "@/components/CarritoDrawer";
+import { Carta } from "@/components/Carta";
+import { Cierre } from "@/components/Cierre";
+import { Esencia } from "@/components/Esencia";
+import { Eventos } from "@/components/Eventos";
 import { Hero } from "@/components/Hero";
-import { Manifiesto } from "@/components/Manifiesto";
-import { Maridaje } from "@/components/Maridaje";
+import { Navegacion } from "@/components/Navegacion";
+import { Presentaciones } from "@/components/Presentaciones";
+import { RedNeuronal } from "@/components/RedNeuronal";
 import { ReveladoGlobal } from "@/components/kit/ReveladoGlobal";
-import { Transicion } from "@/components/Transicion";
-import { VerificacionEdad } from "@/components/VerificacionEdad";
-import { ISABELLA, JENGIBRE } from "@/lib/contenido";
+import { Umbral } from "@/components/Umbral";
+import { VINOS } from "@/data/sensorial";
 
 export default function Home() {
   return (
@@ -16,20 +20,38 @@ export default function Home() {
         Saltar al contenido
       </a>
 
-      <VerificacionEdad />
+      <Umbral />
+      <Navegacion />
+      <CarritoDrawer />
+      <RedNeuronal modo="progreso" />
       <ReveladoGlobal />
 
-      <main id="contenido" tabIndex={-1} className="outline-none">
+      <main id="contenido" tabIndex={-1} className="relative z-10 outline-none">
         <Hero />
-        <Manifiesto />
-        <CapituloBotella {...ISABELLA} />
-        <Transicion />
-        <CapituloBotella {...JENGIBRE} />
-        <Maridaje />
-        <Contacto />
+        <AnatomiaBotella />
+        <Esencia />
+        <CapituloVino
+          sectionId="isabella-tinto"
+          fondoId="isabella"
+          vino={VINOS.isabella}
+          wordmark="ISABELLA"
+          fondoOrganicoSrc="/flotante-uvas.png"
+          ladoDesktop="izquierda"
+        />
+        <CapituloVino
+          sectionId="jengibre-jamaica"
+          fondoId="jengibre"
+          vino={VINOS.jengibre}
+          wordmark="JENGIBRE"
+          fondoOrganicoSrc="/flotante-jamaica.png"
+          ladoDesktop="derecha"
+        />
+        <Presentaciones />
+        <Carta />
+        <Eventos />
       </main>
 
-      <Footer />
+      <Cierre />
     </>
   );
 }

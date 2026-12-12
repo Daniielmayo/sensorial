@@ -9,15 +9,21 @@ type ScriptProps = {
 };
 
 const TONOS = {
-  crema: "text-crema/80",
+  crema: "text-crema/85",
   cobre: "text-cobre",
   coral: "text-coral",
 } as const;
 
-/** Acento en cursiva. Máximo uno por sección. */
+/**
+ * Acento en cursiva (Pinyon Script). Máximo uno por sección.
+ * PENDIENTE DE APROBACIÓN DEL CLIENTE: elemento nuevo fuera del manual de marca.
+ */
 export function Script({ children, tono = "cobre", className }: ScriptProps) {
   return (
-    <p className={cn("script", TONOS[tono], className)}>
+    <p
+      data-pendiente-aprobacion="script-cursiva"
+      className={cn("script", TONOS[tono], className)}
+    >
       {children}
     </p>
   );
