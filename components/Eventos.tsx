@@ -1,9 +1,17 @@
 import { CONTACTO, EVENTOS_DATA } from "@/data/sensorial";
 import { FONDOS_SECCION } from "@/lib/estetica";
+import { AcordeonMovil } from "./kit/AcordeonMovil";
 import { Microtexto } from "./kit/Microtexto";
 import { Pildora } from "./kit/Pildora";
 import { PuenteSeccion } from "./kit/PuenteSeccion";
+import { SliderMovil } from "./kit/SliderMovil";
 import { WordmarkGigante } from "./kit/WordmarkGigante";
+
+const CASOS_ACORDEON = EVENTOS_DATA.casos.map((caso) => ({
+  id: `evento-${caso.numero}`,
+  titulo: caso.titulo,
+  contenido: caso.texto,
+}));
 
 /**
  * 9. EVENTOS Y CÓMO PEDIR (sección silenciosa).
@@ -18,7 +26,7 @@ export function Eventos() {
   return (
     <section
       id="eventos"
-      className="seccion flex min-h-svh flex-col justify-between py-20 md:py-32"
+      className="seccion flex flex-col justify-between py-14 md:min-h-svh md:py-32"
       style={{ background: FONDOS_SECCION.eventos.background }}
     >
       {/* Resplandor interno oliva tenue */}
@@ -40,7 +48,7 @@ export function Eventos() {
         className="left-1/2 top-[22%] z-[2] -translate-x-1/2"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-12 px-5 md:gap-16 md:px-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-8 px-5 md:gap-16 md:px-10">
         {/* Cabecera Eventos */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl space-y-3">
@@ -60,8 +68,13 @@ export function Eventos() {
           </Pildora>
         </div>
 
-        {/* 4 casos de uso en grilla abierta sin tarjetas */}
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {/* MÓVIL (< 640px): Acordeón animado para los 4 casos de uso */}
+        <div className="sm:hidden">
+          <AcordeonMovil items={CASOS_ACORDEON} />
+        </div>
+
+        {/* TABLET / DESKTOP (>= 640px): 4 casos de uso en grilla abierta */}
+        <div className="hidden gap-8 sm:grid sm:grid-cols-2 lg:grid-cols-4">
           {EVENTOS_DATA.casos.map((caso) => (
             <article
               key={caso.numero}
@@ -78,8 +91,8 @@ export function Eventos() {
           ))}
         </div>
 
-        {/* Cómo hacer tu pedido sin bordes laterales */}
-        <div className="space-y-6 border-t border-crema/15 pt-8">
+        {/* Cómo hacer tu pedido: slider en móvil y grilla de 3 columnas en desktop */}
+        <div className="space-y-5 border-t border-crema/15 pt-6 md:space-y-6 md:pt-8">
           <div className="flex flex-col justify-between gap-2 md:flex-row md:items-center">
             <h3 className="font-titulo text-2xl text-crema">
               {EVENTOS_DATA.pasosTitulo}
@@ -89,7 +102,29 @@ export function Eventos() {
             </p>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-3">
+          <div className="md:hidden">
+            <SliderMovil
+              ariaLabel={EVENTOS_DATA.pasosTitulo}
+              slideClassName="w-[82vw] max-w-[320px]"
+            >
+              {EVENTOS_DATA.pasos.map((paso) => (
+                <div
+                  key={paso.numero}
+                  className="h-full space-y-2 rounded-2xl border border-crema/15 bg-negro/45 p-5"
+                >
+                  <span className="etiqueta text-cobre">{paso.numero}</span>
+                  <h4 className="font-titulo text-lg text-crema">
+                    {paso.titulo}
+                  </h4>
+                  <p className="text-sm leading-relaxed text-crema/80">
+                    {paso.texto}
+                  </p>
+                </div>
+              ))}
+            </SliderMovil>
+          </div>
+
+          <div className="hidden gap-8 md:grid md:grid-cols-3">
             {EVENTOS_DATA.pasos.map((paso) => (
               <div key={paso.numero} className="space-y-2 pt-2">
                 <span className="etiqueta text-cobre">{paso.numero}</span>

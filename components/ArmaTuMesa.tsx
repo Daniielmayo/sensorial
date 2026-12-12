@@ -1,6 +1,4 @@
-"use client";
-
-import { useState } from "react";
+import { Fragment } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -11,48 +9,32 @@ type ArmaTuMesaProps = {
 };
 
 /**
- * Muestra los 5 maridajes reales del brochure sin texto inventado.
+ * Muestra los 5 maridajes reales del brochure en formato editorial compacto,
+ * tipo carta de sommelier, sin tags ni pastillas.
  */
-export function ArmaTuMesa({
-  maridaje,
-  paleta,
-  onSeleccionar,
-}: ArmaTuMesaProps) {
-  const [activo, setActivo] = useState<string>(maridaje[0] ?? "");
-
-  const acentoBorde =
-    paleta === "coral" ? "border-coral bg-coral/20" : "border-cobre bg-vino/45";
-
-  function elegir(plato: string) {
-    setActivo(plato);
-    onSeleccionar?.(plato);
-  }
+export function ArmaTuMesa({ maridaje, paleta }: ArmaTuMesaProps) {
+  const colorSeparador =
+    paleta === "coral" ? "text-coral/70" : "text-cobre/70";
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <p className="text-xs uppercase tracking-[0.22em] text-cobre">Maridaje</p>
 
-      <div className="flex flex-wrap gap-2">
-        {maridaje.map((plato) => {
-          const seleccionado = plato === activo;
-          return (
-            <button
-              key={plato}
-              type="button"
-              onClick={() => elegir(plato)}
-              aria-pressed={seleccionado}
-              className={cn(
-                "min-h-[44px] rounded-full border px-4 py-2 text-left text-xs leading-snug transition-colors",
-                seleccionado
-                  ? cn(acentoBorde, "text-crema")
-                  : "border-crema/20 bg-negro/25 text-crema/80 hover:border-crema/45 hover:text-crema",
-              )}
-            >
-              {plato}
-            </button>
-          );
-        })}
-      </div>
+      <p className="font-titulo text-base leading-relaxed text-crema/90 md:text-xl">
+        {maridaje.map((plato, idx) => (
+          <Fragment key={plato}>
+            <span>{plato}</span>
+            {idx < maridaje.length - 1 ? (
+              <span
+                aria-hidden="true"
+                className={cn("mx-2 font-cuerpo text-xs", colorSeparador)}
+              >
+                /
+              </span>
+            ) : null}
+          </Fragment>
+        ))}
+      </p>
     </div>
   );
 }

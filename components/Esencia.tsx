@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 
 import { ESENCIA_DATA } from "@/data/sensorial";
 import { FONDOS_SECCION } from "@/lib/estetica";
@@ -13,8 +13,8 @@ const PALABRAS_FRASE = ESENCIA_DATA.frase.split(" ");
 
 /**
  * 3. ESENCIA (sección silenciosa).
- * Text reveal palabra por palabra al scrollear + 4 pilares abiertos sin tarjetas
- * ni puntos parpadeantes.
+ * Text reveal palabra por palabra al scrollear con espacios reales (sin recortar
+ * descendentes como la "g" en móvil) + 4 pilares abiertos sin tarjetas.
  */
 export function Esencia() {
   const ref = useRef<HTMLElement>(null);
@@ -25,12 +25,15 @@ export function Esencia() {
 
       mm.add(
         {
-          normal: "(prefers-reduced-motion: no-preference)",
+          movil: "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+          escritorio:
+            "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
           reducido: "(prefers-reduced-motion: reduce)",
         },
         (contexto) => {
-          const { reducido } = contexto.conditions as {
-            normal: boolean;
+          const { movil, reducido } = contexto.conditions as {
+            movil: boolean;
+            escritorio: boolean;
             reducido: boolean;
           };
 
@@ -40,23 +43,23 @@ export function Esencia() {
           );
 
           if (reducido) {
-            gsap.set(palabras, { opacity: 1, yPercent: 0 });
+            gsap.set(palabras, { opacity: 1, y: 0 });
             return;
           }
 
           gsap.fromTo(
             palabras,
-            { opacity: 0.15, yPercent: 65 },
+            { opacity: 0.18, y: movil ? 14 : 22 },
             {
               opacity: 1,
-              yPercent: 0,
+              y: 0,
               stagger: 0.08,
-              ease: "power3.out",
+              ease: "power2.out",
               scrollTrigger: {
                 trigger: "[data-esencia-frase]",
-                start: "top 80%",
-                end: "top 35%",
-                scrub: 0.6,
+                start: movil ? "top 88%" : "top 82%",
+                end: movil ? "top 52%" : "top 40%",
+                scrub: 0.5,
               },
             },
           );
@@ -88,25 +91,26 @@ export function Esencia() {
       <WordmarkGigante
         texto={ESENCIA_DATA.wordmark}
         tono="cobre"
-        opacidad={0.11}
+        opacidad={0.09}
         parallax={3}
-        tamano="clamp(3.8rem, 21vw, 19rem)"
-        className="left-1/2 top-[20%] z-[2] -translate-x-1/2 md:top-[24%]"
+        tamano="clamp(3.6rem, 20vw, 19rem)"
+        className="left-1/2 top-[34%] z-[2] -translate-x-1/2 md:top-[24%]"
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between gap-12 px-5 md:gap-16 md:px-10">
-        {/* Frase principal con Text Reveal por palabra */}
-        <div data-esencia-frase className="mx-auto max-w-4xl text-center">
-          <h2 className="titulo text-crema">
+        {/* Frase principal con Text Reveal limpio y espacios reales */}
+        <div data-esencia-frase className="mx-auto max-w-4xl pt-4 text-center md:pt-0">
+          <h2 className="font-titulo text-[clamp(1.85rem,7.6vw,5.5rem)] leading-[1.16] tracking-[-0.015em] text-balance text-crema md:leading-[1.05]">
             {PALABRAS_FRASE.map((palabra, idx) => (
-              <span
-                key={`${palabra}-${idx}`}
-                className="mr-[0.26em] inline-block overflow-hidden align-bottom last:mr-0"
-              >
-                <span data-esencia-palabra className="inline-block">
+              <Fragment key={`${palabra}-${idx}`}>
+                <span
+                  data-esencia-palabra
+                  className="inline-block will-change-transform"
+                >
                   {palabra}
                 </span>
-              </span>
+                {idx < PALABRAS_FRASE.length - 1 ? " " : null}
+              </Fragment>
             ))}
           </h2>
         </div>
