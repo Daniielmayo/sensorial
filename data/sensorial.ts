@@ -260,17 +260,6 @@ export const ENLACES_NAVEGACION: readonly EnlaceNavegacion[] = [
   { etiqueta: "Eventos", href: "#eventos" },
 ];
 
-export const UMBRAL_DATA = {
-  etiqueta: "SENSORIAL Medellín 2020",
-  frase: "Cierra los ojos un momento.",
-  pregunta: "Este viaje es solo para mayores de 18 años.",
-  si: "Sí soy mayor",
-  no: "No",
-  abrir: "Abrir los sentidos",
-  rechazo:
-    "Gracias por visitarnos. Cuando cumplas la mayoría de edad, aquí te espera una copa.",
-} as const;
-
 export const HERO_DATA = {
   wordmark: "SENSORIAL",
   titulo: "Un viaje hacia tus sentidos en cada copa.",

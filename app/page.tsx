@@ -10,7 +10,6 @@ import { Navegacion } from "@/components/Navegacion";
 import { Presentaciones } from "@/components/Presentaciones";
 import { RedNeuronal } from "@/components/RedNeuronal";
 import { ReveladoGlobal } from "@/components/kit/ReveladoGlobal";
-import { Umbral } from "@/components/Umbral";
 import { VINOS } from "@/data/sensorial";
 
 export default function Home() {
@@ -20,7 +19,6 @@ export default function Home() {
         Saltar al contenido
       </a>
 
-      <Umbral />
       <Navegacion />
       <CarritoDrawer />
       <RedNeuronal modo="progreso" />
