@@ -1,26 +1,188 @@
 @import "tailwindcss";
 
+/* Paleta y tipografía de marca. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --negro: #0e0b0a;
+  --vino: #6a102f;
+  --crema: #e8ddcc;
+  --cobre: #bd612a;
+  --oliva: #6c634c;
+  --coral: #f26b5b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-negro: var(--negro);
+  --color-vino: var(--vino);
+  --color-crema: var(--crema);
+  --color-cobre: var(--cobre);
+  --color-oliva: var(--oliva);
+  --color-coral: var(--coral);
+
+  --font-titulo: var(--font-trocchi), Georgia, "Times New Roman", serif;
+  --font-cuerpo: var(--font-arimo), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--negro);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--negro);
+    color: var(--crema);
+    font-family: var(--font-cuerpo);
+    font-size: 17px;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--vino);
+    color: var(--crema);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cobre);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img {
+    -webkit-user-drag: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Título principal. */
+  .titulo {
+    font-family: var(--font-titulo);
+    font-size: clamp(2.4rem, 8vw, 6rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* Títulos de sección y capítulos. */
+  .titulo-seccion {
+    font-family: var(--font-titulo);
+    font-size: clamp(2.2rem, 6vw, 4.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* Etiquetas que imitan el wordmark SENSORIAL. */
+  .etiqueta {
+    font-family: var(--font-cuerpo);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  /* Botón principal: vino, crema y borde cobre de 1px. */
+  .btn-primario {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border: 1px solid var(--cobre);
+    background: var(--vino);
+    padding: 0.95rem 1.75rem;
+    color: var(--crema);
+    font-family: var(--font-cuerpo);
+    font-size: 0.6875rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease,
+      border-color 0.35s ease;
+  }
+
+  .btn-primario:hover {
+    border-color: var(--crema);
+    background: var(--crema);
+    color: var(--negro);
+  }
+
+  /* Degradado oscuro para el panel de tarjetas en móvil. */
+  .panel-movil {
+    background: linear-gradient(
+      to top,
+      var(--negro) 6%,
+      rgba(14, 11, 10, 0.95) 55%,
+      rgba(14, 11, 10, 0) 100%
+    );
+  }
+
+  @media (min-width: 768px) {
+    .panel-movil {
+      background: none;
+    }
+  }
+
+  /* Enlace de salto para teclado. */
+  .saltar {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 200;
+    transform: translateY(-220%);
+    border: 1px solid var(--cobre);
+    background: var(--crema);
+    padding: 0.85rem 1.1rem;
+    color: var(--negro);
+    font-size: 0.6875rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: transform 0.2s ease;
+  }
+
+  .saltar:focus {
+    transform: translateY(0);
+  }
+}
+
+/* Grano editorial muy sutil sobre el fondo. */
+.grano {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+}
+
+/* Respeta la preferencia de movimiento reducido. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
