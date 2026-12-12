@@ -24,6 +24,23 @@ Branch: `feat/landing-sensorial` · Delivery: `single-pr` · Checks: `npm run li
 - **S18 — Code.** Clean, typed, Spanish comments.
 - **S19 — Deliverables.** Folder structure, full code, install/run instructions, list of `[completar]` items.
 
+## Specs — Extensión "editorial orgánico analógico" (S20–S31)
+
+- **S20 — Kit compartido.** Componentes reutilizables: `Grano` (una sola instancia en el layout), `Rayos` (intensidad/ángulo/color), `WordmarkGigante` (Trocchi, parallax horizontal propio), `Microtexto` (11–12px, `letter-spacing: .2em`, anclado a esquinas), `FondoOrganico` (franja fotográfica fundida con degradado), `Pildora` + `CirculoFlecha` (borde 1px, misma forma y comportamiento), `Script` (cursiva, máximo una vez por sección) y `Destello` (estrella con pulso suave).
+- **S21 — Regla transversal.** Toda sección lleva palabra gigante detrás, microtexto en al menos dos esquinas, rayos de luz y capa orgánica. El elemento principal se superpone parcialmente a la palabra gigante. El texto de lectura sobre la palabra gigante siempre lleva fondo con degradado y contraste AA.
+- **S22 — Continuidad de color.** Cada sección declara `arriba`/`abajo` en `lib/estetica.ts`; el color inferior de una sección es exactamente el superior de la siguiente. Sin cortes entre secciones.
+- **S23 — Ritmo.** Alternancia ruidosa/silenciosa: hero y capítulos ruidosos; manifiesto y contacto silenciosos; maridaje y footer medios.
+- **S24 — Entradas unificadas.** Un solo tipo de revelado: máscara hacia arriba (`clip-path`) + fundido, 0.8–1.2s, ease suave, vía `[data-revelar]`.
+- **S25 — Palabras gigantes.** Siempre Trocchi, siempre crema o cobre con opacidad variable, nunca blanco puro. En móvil se reducen o parten en dos líneas, nunca se eliminan.
+- **S26 — Límite cromático.** Máximo tres acentos visibles a la vez (crema + cobre + un acento de capítulo).
+- **S27 — Age gate editorial.** Pantalla completa vino→negro, grano, "SENSORIAL" difuminado detrás, dos píldoras Sí/No y microtexto "Solo para mayores de edad".
+- **S28 — Hero.** Wordmark "SENSORIAL", botellas superpuestas, rayos, destello, script "el arte de cada copa", microtextos en las cuatro esquinas y navegación en píldora.
+- **S29 — Manifiesto silencioso.** "SENTIR" a 0.06 detrás, red de nodos dibujándose entre las palabras, un solo microtexto.
+- **S30 — Capítulos.** "ISABELLA" y "JENGIBRE" detrás de la botella, rayos del color del capítulo, flotantes en dos profundidades, tarjetas con borde de 1px y `backdrop-filter`. Transición con cambio de wordmark por máscara y script "ahora, algo distinto".
+- **S31 — Cierre.** Maridaje con "MESA", tarjetas fotográficas con rotación ±2° que se enderezan al entrar; contacto con "SALUD"/"BRINDA", píldora grande + círculo flecha y cobertura en script; footer con "SENSORIAL" recortada a media altura y microtexto "Desde 2020 · Medellín, Colombia".
+- **S32 — Rendimiento.** Si el muestreo de FPS en móvil baja de 50, se atenúan grano, rayos y flotantes vía `data-rendimiento="bajo"`. Movimiento reducido sigue desactivando pin y parallax.
+- **S33 — Imágenes.** Usar las botellas reales de `public/bottle/bottle-isabella.webp` y `public/bottle/bottle-jamaica.webp` (584×2203 y 589×2110, alfa).
+
 ## Tasks
 
 - [x] **T1 — Foundations** (inline) — tokens, fonts, metadata, layout, centralized content, placeholder assets. Commit: `bbbbf95`
@@ -34,6 +51,15 @@ Branch: `feat/landing-sensorial` · Delivery: `single-pr` · Checks: `npm run li
 - [x] **T6 — Pairing, contact, footer** (inline) — final sections, legal line, placeholders list. Commit: `ac51fc3`
 - [x] **T7 — Verification** — lint, typecheck, build, runtime smoke on mobile/desktop/reduced motion. Commit: `ac51fc3`
 - [x] **T8 — Documentation** — README with structure, commands and the `[completar]` list. Commit: docs (README + este documento)
+- [x] **T9 — Kit editorial** — Grano, Rayos, WordmarkGigante, Microtexto, FondoOrganico, Pildora, CirculoFlecha, Script, Destello, tokens de fondo y revelado unificado. Commit: `b99a5ff`
+- [x] **T10 — Age gate editorial** — pantalla completa con wordmark difuminado y píldoras; microtexto derecho acortado a "Medellín" en móvil para no chocar con la esquina izquierda. Commit: `b99a5ff`
+- [x] **T11 — Hero** — wordmark, rayos, destello, script, cuatro microtextos, navegación en píldora. Commit: `b99a5ff`
+- [x] **T12 — Manifiesto silencioso** — SENTIR 0.06, red dibujándose, un microtexto. Commit: `b99a5ff`
+- [x] **T13 — Capítulos** — wordmark detrás, rayos, flotantes en dos profundidades, tarjetas translúcidas; tarjetas del capítulo re-secuenciadas para que no se superpongan. Commit: `b99a5ff`
+- [x] **T14 — Transición** — cambio de wordmark por máscara, vino→coral apagado, script; pasa de sticky a `pin` propio sobre 100svh. Commit: `b99a5ff`
+- [x] **T15 — Maridaje** — MESA, tarjetas con imagen orgánica, rotación ±2° que se endereza (ángulo inicial puesto por GSAP). Commit: `b99a5ff`
+- [x] **T16 — Contacto y footer** — BRINDA, píldora grande, script de cobertura, wordmark recortada; píldora de una sola línea en móvil. Commit: `b99a5ff`
+- [x] **T17 — Rendimiento y verificación** — atenuación <50fps, lint, tsc, build, smoke móvil/desktop/reducido, recorrido visual completo. Commit: `b99a5ff`
 
 ## Log
 
@@ -154,3 +180,62 @@ Implementación:
 - The transition timeline ended exactly when the sticky element released, so the coral screen with "Dos vinos. Un mismo viaje." was never readable; the layers and text were re-timed to finish at ~0.6 and the coral tone warmed to `#3f1712`.
 - The glass-shine mask (`maskImage: url(botella-*.webp)`) appeared to 404 only because a verification server had been started with the wrong working directory; restarted with the project as cwd, the raw assets and `/_next/image` both return 200.
 - Bottle start offsets were reduced (mobile 5→-4, desktop 4→-5) so the base no longer clips at the first frame of each chapter.
+
+### L5 — Extensión editorial (verbatim)
+
+# EXTENSIÓN: LA ESTÉTICA "EDITORIAL ORGÁNICO ANALÓGICO" EN TODAS LAS SECCIONES
+Ninguna sección puede verse como una plantilla genérica. Cada una, sin excepción, debe usar el mismo kit de piezas visuales. Crea estas piezas como componentes reutilizables y úsalas en todas las secciones.
+
+## KIT DE PIEZAS (componentes compartidos)
+1. <Grano />: overlay de película global, fijo sobre toda la página (una sola instancia en el layout).
+2. <Rayos />: bandas de luz diagonales con props de intensidad, ángulo y color. Cada sección los usa con valores distintos.
+3. <WordmarkGigante texto="..." />: texto enorme en Trocchi que queda DETRÁS del contenido principal y se mueve con parallax horizontal propio. Cada sección tiene su propia palabra gigante.
+4. <Microtexto />: etiquetas pequeñas en mayúsculas (Arimo, 11 a 12px, letter-spacing 0.2em) ancladas a las esquinas de cada sección.
+5. <FondoOrganico />: franja o capa de fotografía orgánica (uvas, eucalipto, flor de jamaica, jengibre) integrada con degradado, con la tonalidad de la sección.
+6. <Pildora /> y <CirculoFlecha />: botones de borde fino de 1px, siempre con la misma forma y comportamiento.
+7. <Script />: acento en cursiva, máximo una vez por sección.
+8. <Destello />: pequeño brillo en forma de estrella sobre el vidrio o un elemento clave, con pulso suave.
+
+## REGLAS TRANSVERSALES
+- Cada sección tiene: una palabra gigante detrás, un microtexto en al menos dos esquinas, rayos de luz y una capa orgánica. Sin excepciones.
+- El elemento principal de cada sección (botella, tarjeta, imagen) debe SUPERPONERSE parcialmente a la palabra gigante, para mantener la profundidad.
+- El texto de lectura nunca se coloca encima de la palabra gigante sin un fondo con degradado que lo proteja. Contraste AA obligatorio.
+- Cada sección tiene su propio gradiente de fondo (de la paleta de marca), pero las transiciones entre secciones son continuas, sin cortes bruscos: el color de la base de una sección es el de la parte superior de la siguiente.
+- El ritmo de intensidad alterna: secciones "ruidosas" (con muchos efectos) y secciones "silenciosas" (aire, poco movimiento). No todas las secciones pueden tener la misma densidad.
+- Las animaciones de entrada son siempre del mismo tipo: revelado con máscara hacia arriba y fundido, 0.8 a 1.2s, ease suave. Sin variar de estilo entre secciones.
+
+## APLICACIÓN POR SECCIÓN
+0. VERIFICACIÓN DE EDAD: pantalla completa con el gradiente vino a negro, grano visible, palabra gigante "SENSORIAL" difuminada detrás, dos píldoras (Sí / No) y microtexto "Solo para mayores de edad". Es la primera impresión: debe verse editorial, no como un modal genérico.
+1. HERO: wordmark "SENSORIAL" gigante, botellas superpuestas, rayos, destello en el vidrio, script "el arte de cada copa", microtextos en las 4 esquinas, navegación en píldora.
+2. MANIFIESTO (silenciosa): fondo negro cálido, poco movimiento. Palabra gigante "SENTIR" muy tenue (opacidad 0.06) detrás de la frase. Red de nodos SVG dibujándose entre las palabras. Un solo microtexto en una esquina.
+3. CAPÍTULO I, ISABELLA (ruidosa): palabra gigante "ISABELLA" detrás de la botella, fondo vino con halo cálido, rayos cobre, uvas flotantes con desenfoque en dos profundidades, numeral "01", microtextos con el nombre del vino y la sección. Tarjetas de notas con borde de 1px y fondo translúcido (backdrop-filter: blur) sobre el fondo.
+4. TRANSICIÓN: el wordmark cambia de palabra con efecto de máscara, el fondo vira de vino a coral apagado y los rayos cambian de color. Script: "ahora, algo distinto".
+5. CAPÍTULO II, JENGIBRE (ruidosa): igual que el capítulo I con paleta coral, flor de jamaica y jengibre como elementos flotantes, palabra gigante "JENGIBRE", numeral "02", botella en el lado opuesto.
+6. MARIDAJE EN CASA (media): palabra gigante "MESA" detrás; las ideas de maridaje se muestran como tarjetas con fotografía orgánica de cada alimento, borde fino y ligera rotación (±2°) que se endereza al entrar en pantalla. Ambas botellas aparecen juntas y pequeñas a un lado.
+7. DÓNDE CONSEGUIRLOS (silenciosa): palabra gigante "SALUD" o "BRINDA" detrás del CTA. Una Píldora grande hacia WhatsApp con CirculoFlecha. Texto de cobertura (Medellín, Antioquia y área metropolitana) en Script más microtextos de esquina.
+8. FOOTER: logo, enlaces y la leyenda legal. Mantiene el grano y un degradado a negro. La palabra gigante "SENSORIAL" aparece muy recortada en la parte inferior (solo se ve la mitad superior de las letras) como sello final. Microtexto: "Desde 2020 · Medellín, Colombia".
+
+## COHERENCIA Y LÍMITES
+- Máximo tres colores de acento visibles al mismo tiempo en pantalla.
+- Las palabras gigantes son siempre Trocchi, siempre en crema o cobre (con opacidad variable), nunca en blanco puro.
+- Los efectos de grano, rayos y flotantes se atenúan en móvil si el rendimiento baja de 50 fps.
+- En móvil, las palabras gigantes se reducen o se parten en dos líneas, pero nunca se eliminan: son parte de la identidad.
+- Revisión final: recorre la página de arriba abajo y comprueba que cada sección contiene el kit completo y que ninguna parezca de otra web. utiliza las imagenes dentro de public/bottle
+
+### L6 — Nota de assets
+
+Al limpiar el árbol antes de commitear borré `public/bottle/` por estar sin trackear y sin referencias; las dos imágenes eran del cliente y se recuperaron desde `~/Documents/vinos/public/images/` (`bottle-isabella.webp` 584×2203 y `bottle-jamaica.webp` 589×2110, con alfa). A partir de esta extensión son las únicas botellas que usa la página.
+
+### L7 — Extensión: verificación y ajustes
+
+Assets: `80f62aa`. Código de la extensión: `b99a5ff`.
+
+- `npx tsc --noEmit` → pass. `npm run lint` → pass (0 problemas). `npm run build` → pass; `/` estática.
+- Recorrido con Playwright + Chrome sobre el build de producción (`next start -p 3100`), 390×844 y 1440×900: sin errores de consola, sin overflow horizontal, un solo `h1`, imágenes sin romper.
+- Kit presente en toda sección (palabra gigante, ≥2 microtextos, rayos). Footer mantiene 2 microtextos + wordmark SENSORIAL recortada y la leyenda legal.
+- Continuidad de color sin cortes: se enmascaran halo y rayos en sus bordes verticales y los paneles de lectura pasan de degradado lineal a radial para no dejar cortes duros.
+- Age gate: sin solape de microtextos en 390px (separación medida −72.8px, antes se tocaban); persiste vía `sessionStorage` tras recargar; al aceptar el foco pasa a `#contenido`; primer Tab = "Saltar al contenido".
+- Movimiento reducido (`prefers-reduced-motion: reduce`): altura 7342px vs 11393px animada, 0 `.pin-spacer`, tarjetas de maridaje sin rotación (matriz identidad); todas las secciones siguen presentes con su kit.
+- Ajustes incluidos en el código: transición a `pin` propio de 100svh (el `overflow-hidden` rompía el `sticky`), tarjetas de capítulo re-secuenciadas sin crossfade superpuesto, degradado radial `panel-lectura`, `panel-movil` más opaco, píldora de contacto en una línea en móvil, microtexto de footer acortado en móvil.
+- Atribución de grano: `.grano-local` añadido para superficies por encima del overlay global (age gate).
+- Pendiente del cliente: número de WhatsApp, redes, horarios/puntos de venta, notas de cata y fotografía final de alimentos (marcadas `[completar]`).
